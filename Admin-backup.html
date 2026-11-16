@@ -1,0 +1,139 @@
+async function updateResearchProjectStatus(projectId, newStatus) {
+    const allowedStatuses = [
+        "approved",
+        "rejected",
+        "active",
+        "completed"
+    ];
+
+    if (!allowedStatuses.includes(newStatus)) {
+        researchProjectMessage.textContent =
+            "Invalid project status.";
+        return;
+    }
+
+    const actionMessages = {
+        approved: "approve this research project",
+        rejected: "reject this research project",
+        active: "start this research project",
+        completed: "mark this research project as completed"
+    };
+
+    const confirmed = confirm(
+        "Are you sure you want to " +
+        actionMessages[newStatus] + "?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        researchProjectMessage.textContent =
+            "Updating project status...";
+
+        await updateDoc(
+            doc(db, "researchProjects", projectId),
+            {
+                status: newStatus
+            }
+        );
+
+        researchProjectMessage.textContent =
+            "Project status updated successfully.";
+
+        await loadResearchProjects();
+
+    } catch (error) {
+        console.error(
+            "UPDATE RESEARCH PROJECT ERROR:",
+            error
+        );
+
+        researchProjectMessage.textContent =
+            "Could not update project: " +
+            (error.code || error.message);
+    }
+}
+
+    if (newStatus !== "approved" && newStatus !== "rejected") {
+        return;
+    }
+
+    const action = newStatus === "approved"
+        ? "approve"
+        : "reject";
+
+    const confirmed = confirm(
+        "Are you sure you want to " + action +
+        " this research project?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        researchProjectMessage.textContent =
+            "Updating project status...";
+
+        await updateDoc(
+            doc(db, "researchProjects", projectId),
+            {
+                status: newStatus
+            }
+        );
+
+        researchProjectMessage.textContent =
+            "Project status updated successfully.";
+
+        await loadResearchProjects();
+
+    } catch (error) {
+        console.error(
+            "UPDATE RESEARCH PROJECT ERROR:", error
+        );
+
+        researchProjectMessage.textContent =
+            "Could not update project: " +
+            (error.code || error.message);
+    }
+}
+
+async function saveResearchResults(
+    projectId,
+    clientUid,
+    summary,
+    responseCount,
+    reportUrl,
+    publish
+) {
+    const resultsRef = doc(
+        db,
+        "researchResults",
+        projectId
+    );
+
+    await setDoc(
+        resultsRef,
+        {
+            projectId: projectId,
+            clientUid: clientUid,
+            researchResultsSummary: summary,
+            researchResponseCount: responseCount,
+            researchReportUrl: reportUrl,
+            resultsPublished: publish,
+            resultsPublishedAt: publish
+                ? serverTimestamp()
+                : null,
+            updatedAt: serverTimestamp()
+        },
+        { merge: true }
+    );
+}
+
+</script>
+
+</body>
+
+</html>
