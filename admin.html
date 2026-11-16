@@ -1619,50 +1619,6 @@ async function updateResearchProjectStatus(projectId, newStatus) {
     }
 }
 
-    if (newStatus !== "approved" && newStatus !== "rejected") {
-        return;
-    }
-
-    const action = newStatus === "approved"
-        ? "approve"
-        : "reject";
-
-    const confirmed = confirm(
-        "Are you sure you want to " + action +
-        " this research project?"
-    );
-
-    if (!confirmed) {
-        return;
-    }
-
-    try {
-        researchProjectMessage.textContent =
-            "Updating project status...";
-
-        await updateDoc(
-            doc(db, "researchProjects", projectId),
-            {
-                status: newStatus
-            }
-        );
-
-        researchProjectMessage.textContent =
-            "Project status updated successfully.";
-
-        await loadResearchProjects();
-
-    } catch (error) {
-        console.error(
-            "UPDATE RESEARCH PROJECT ERROR:", error
-        );
-
-        researchProjectMessage.textContent =
-            "Could not update project: " +
-            (error.code || error.message);
-    }
-}
-
 async function saveResearchResults(
     projectId,
     clientUid,
