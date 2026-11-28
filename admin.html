@@ -1174,6 +1174,153 @@ Object.entries(counts).forEach(
 
         resultsBox.appendChild(feedbackBox);
 
+// PDF RESEARCH REPORT BUTTON
+const pdfButton = document.createElement("button");
+
+pdfButton.textContent = "Download PDF Research Report";
+pdfButton.type = "button";
+
+pdfButton.style.padding = "12px 18px";
+pdfButton.style.marginTop = "20px";
+pdfButton.style.backgroundColor = "#16a34a";
+pdfButton.style.color = "#ffffff";
+pdfButton.style.border = "none";
+pdfButton.style.borderRadius = "6px";
+pdfButton.style.cursor = "pointer";
+
+pdfButton.addEventListener("click", () => {
+
+    const pdf = new jsPDF();
+
+    let y = 20;
+
+    const pageHeight =
+        pdf.internal.pageSize.getHeight();
+
+    function checkPageSpace(requiredSpace = 15) {
+        if (y + requiredSpace > pageHeight - 15) {
+            pdf.addPage();
+            y = 20;
+        }
+    }
+
+    function addParagraph(text, fontSize = 10) {
+        pdf.setFontSize(fontSize);
+
+        const lines = pdf.splitTextToSize(
+            String(text),
+            175
+        );
+
+        checkPageSpace(lines.length * 6);
+
+        pdf.text(lines, 15, y);
+
+        y += lines.length * 6 + 3;
+    }
+
+    // REPORT TITLE
+    pdf.setFontSize(18);
+    pdf.text("CONSUMER PULSE RESEARCH REPORT", 15, y);
+    y += 12;
+
+    addParagraph(
+        "Survey: SurveyMars Consumer Pulse - Fashion Test",
+        11
+    );
+
+    addParagraph(
+        "Total respondents: " + snapshot.size,
+        11
+    );
+
+    addParagraph(
+        "Report generated: " + new Date().toLocaleString(),
+        10
+    );
+
+    y += 5;
+
+    // QUESTIONS 1 TO 9
+    for (let i = 1; i <= 9; i++) {
+
+        checkPageSpace(25);
+
+        pdf.setFontSize(13);
+        pdf.text("Question " + i + " Results", 15, y);
+        y += 9;
+
+        const counts =
+            questionCounts["question" + i];
+
+        Object.entries(counts).forEach(
+            ([answer, count]) => {
+
+                const percentage =
+                    (count / snapshot.size) * 100;
+
+                addParagraph(
+                    answer + ": " + count +
+                    " respondents (" +
+                    percentage.toFixed(1) + "%)"
+                );
+
+                // PROGRESS BAR
+                checkPageSpace(10);
+
+                const barWidth = 175;
+                const filledWidth =
+                    barWidth * percentage / 100;
+
+                pdf.setFillColor(229, 231, 235);
+                pdf.rect(15, y - 3, barWidth, 4, "F");
+
+                pdf.setFillColor(22, 163, 74);
+                pdf.rect(15, y - 3, filledWidth, 4, "F");
+
+                y += 7;
+            }
+        );
+
+        y += 5;
+    }
+
+    // QUESTION 10: WRITTEN FEEDBACK
+    checkPageSpace(20);
+
+    pdf.setFontSize(14);
+    pdf.text(
+        "Question 10: Product Improvement Suggestions",
+        15,
+        y
+    );
+
+    y += 10;
+
+    let feedbackNumber = 0;
+
+    snapshot.forEach((responseSnapshot) => {
+
+        const response = responseSnapshot.data();
+        const suggestion =
+            response.answers?.question10 ||
+            "No written suggestion";
+
+        feedbackNumber++;
+
+        addParagraph(
+            feedbackNumber + ". " + suggestion,
+            10
+        );
+    });
+
+    // SAVE PDF
+    pdf.save("SurveyMars-Consumer-Pulse-Research-Report.pdf");
+
+});
+
+resultsBox.appendChild(pdfButton);
+
     } catch (error) {
 
         console.error(
