@@ -1123,23 +1123,51 @@ async function loadConsumerPulseResponses() {
             const counts =
                 questionCounts["question" + i];
 
-            Object.entries(counts).forEach(
-                ([answer, count]) => {
+            
+Object.entries(counts).forEach(
+    ([answer, count]) => {
 
-                    const percentage =
-                        ((count / snapshot.size) * 100).toFixed(1);
+        const percentage =
+            ((count / snapshot.size) * 100).toFixed(1);
 
-                    const result =
-                        document.createElement("p");
+        const result =
+            document.createElement("div");
 
-                    result.textContent =
-                        answer + ": " + count +
-                        " respondents (" + percentage + "%)";
+        result.className = "survey-result-item";
 
-                    resultsBox.appendChild(result);
+        const label =
+            document.createElement("p");
 
-                }
-            );
+        label.textContent =
+            answer + ": " + count +
+            " respondents (" + percentage + "%)";
+
+        const progressTrack =
+            document.createElement("div");
+
+        progressTrack.style.width = "100%";
+        progressTrack.style.height = "12px";
+        progressTrack.style.backgroundColor = "#e5e7eb";
+        progressTrack.style.borderRadius = "8px";
+        progressTrack.style.overflow = "hidden";
+
+        const progressBar =
+            document.createElement("div");
+
+        progressBar.style.width = percentage + "%";
+        progressBar.style.height = "100%";
+        progressBar.style.backgroundColor = "#16a34a";
+        progressBar.style.borderRadius = "8px";
+
+        progressTrack.appendChild(progressBar);
+
+        result.appendChild(label);
+        result.appendChild(progressTrack);
+
+        resultsBox.appendChild(result);
+
+    }
+);
 
         }
 
