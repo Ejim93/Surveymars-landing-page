@@ -977,29 +977,26 @@ async function loadPendingCompletions() {
 // LOAD CONSUMER PULSE RESPONSES
 // ==========================================
 
+
 async function loadConsumerPulseResponses() {
 
     const responsesBox =
-        document.getElementById(
-            "consumerPulseResponses"
-        );
+        document.getElementById("consumerPulseResponses");
 
     const resultsBox =
-        document.getElementById(
-            "consumerPulseResults"
-        );
+        document.getElementById("consumerPulseResults");
+
+    const questionCounts = {};
+
+    for (let i = 1; i <= 9; i++) {
+        questionCounts["question" + i] = {};
+    }
 
     try {
 
-        const snapshot =
-            await getDocs(
-                collection(
-                    db,
-                    "consumerPulseResponses"
-                )
-            );
-
-        let question1Counts = {};
+        const snapshot = await getDocs(
+            collection(db, "consumerPulseResponses")
+        );
 
         if (snapshot.empty) {
 
@@ -1014,90 +1011,139 @@ async function loadConsumerPulseResponses() {
 
         responsesBox.innerHTML = "";
 
-        snapshot.forEach(
-            (responseSnapshot) => {
+        const feedbackHeading =
+            document.createElement("h3");
 
-                const response =
-                    responseSnapshot.data();
+        feedbackHeading.textContent =
+            "Respondent Details and Answers";
 
-                const card =
-                    document.createElement("div");
+        responsesBox.appendChild(feedbackHeading);
 
-                card.className =
-                    "dashboard-card";
+        const feedbackBox =
+            document.createElement("div");
 
-                const user =
-                    document.createElement("p");
+        const feedbackTitle =
+            document.createElement("h3");
 
-                user.innerHTML =
-                    "<strong>User ID:</strong> " +
-                    escapeHTML(
-                        response.userId || "Unknown"
-                    );
+        feedbackTitle.textContent =
+            "Question 10: Product Improvement Suggestions";
 
-                const survey =
-                    document.createElement("p");
+        feedbackBox.appendChild(feedbackTitle);
 
-                survey.innerHTML =
-                    "<strong>Survey:</strong> " +
-                    escapeHTML(
-                        response.surveyId || "Unknown"
-                    );
+        let responseNumber = 0;
 
-                card.appendChild(user);
-                card.appendChild(survey);
+        snapshot.forEach((responseSnapshot) => {
 
-                const answers =
-                    response.answers || {};
+            const response = responseSnapshot.data();
 
-                const question1Answer =
-                    answers.question1 || "No answer";
+            const answers = response.answers || {};
 
-                question1Counts[question1Answer] =
-                    (question1Counts[question1Answer] || 0) + 1;
+            responseNumber++;
 
-                for (
-                    let i = 1;
-                    i <= 10;
-                    i++
-                ) {
+            const card = document.createElement("div");
 
-                    const answer =
+            card.className = "dashboard-card";
+
+            const user = document.createElement("p");
+
+            user.textContent =
+                "User ID: " + (response.userId || "Unknown");
+
+            const survey = document.createElement("p");
+
+            survey.textContent =
+                "Survey: " + (response.surveyId || "Unknown");
+
+            card.appendChild(user);
+            card.appendChild(survey);
+
+            for (let i = 1; i <= 9; i++) {
+
+                const answerValue =
+                    answers["question" + i] || "No answer";
+
+                questionCounts["question" + i][answerValue] =
+                    (questionCounts["question" + i][answerValue] || 0) + 1;
+
+                const answer = document.createElement("p");
+
+                answer.textContent =
+                    "Question " + i + ": " + answerValue;
+
+                card.appendChild(answer);
+            }
+
+            const writtenAnswer =
+                answers.question10 || "No written suggestion";
+
+            const answer10 = document.createElement("p");
+
+            answer10.textContent =
+                "Question 10: " + writtenAnswer;
+
+            card.appendChild(answer10);
+
+            const feedback = document.createElement("p");
+
+            feedback.textContent =
+                responseNumber + ". " + writtenAnswer;
+
+            feedbackBox.appendChild(feedback);
+
+            responsesBox.appendChild(card);
+
+        });
+
+        resultsBox.innerHTML = "";
+
+        const totalHeading = document.createElement("h3");
+
+        totalHeading.textContent =
+            "Consumer Pulse Research Results";
+
+        resultsBox.appendChild(totalHeading);
+
+        const total = document.createElement("p");
+
+        total.textContent =
+            "Total respondents: " + snapshot.size;
+
+        resultsBox.appendChild(total);
+
+        for (let i = 1; i <= 9; i++) {
+
+            const questionHeading =
+                document.createElement("h3");
+
+            questionHeading.textContent =
+                "Question " + i + " Results";
+
+            resultsBox.appendChild(questionHeading);
+
+            const counts =
+                questionCounts["question" + i];
+
+            Object.entries(counts).forEach(
+                ([answer, count]) => {
+
+                    const percentage =
+                        ((count / snapshot.size) * 100).toFixed(1);
+
+                    const result =
                         document.createElement("p");
 
-                    answer.innerHTML =
-                        "<strong>Question " +
-                        i +
-                        ":</strong> " +
-                        escapeHTML(
-                            answers["question" + i] || ""
-                        );
+                    result.textContent =
+                        answer + ": " + count +
+                        " respondents (" + percentage + "%)";
 
-                    card.appendChild(answer);
+                    resultsBox.appendChild(result);
 
                 }
+            );
 
-                responsesBox.appendChild(card);
+        }
 
-            }
-        );
-
-        resultsBox.innerHTML =
-            "<h3>Question 1 Results</h3>";
-
-        Object.entries(question1Counts).forEach(
-            ([answer, count]) => {
-
-                const result =
-                    document.createElement("p");
-
-                result.textContent =
-                    answer + ": " + count;
-
-                resultsBox.appendChild(result);
-
-            }
-        );
+        resultsBox.appendChild(feedbackBox);
 
     } catch (error) {
 
@@ -1115,6 +1161,7 @@ async function loadConsumerPulseResponses() {
     }
 
 }
+
     
 function addResearchProjectDetail(card, label, value) {
     const paragraph = document.createElement("p");
