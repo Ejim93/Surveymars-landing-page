@@ -672,26 +672,44 @@ form.addEventListener("submit", async function(event) {
     };
 
 
-    try {
+    const batch = writeBatch(db);
 
-        await setDoc(
-    doc(
-        db,
-        "consumerPulseResponses",
-        currentUser.uid + "_consumerPulseFashionTest"
-    ),
-    {
-        userId: currentUser.uid,
-
-        surveyId:
-            "SurveyMars Consumer Pulse — Fashion Test",
-
-        answers: answers,
-
-        submittedAt:
-            serverTimestamp()
-    }
+const responseRef = doc(
+    db,
+    "consumerPulseResponses",
+    currentUser.uid + "_consumerPulseFashionTest"
 );
+
+const submissionRef = doc(
+    db,
+    "consumerPulseSubmissions",
+    currentUser.uid + "_consumerPulseFashionTest"
+);
+
+// Save the questionnaire response.
+batch.set(responseRef, {
+    userId: currentUser.uid,
+
+    surveyId:
+        "SurveyMars Consumer Pulse — Fashion Test",
+
+    answers: answers,
+
+    submittedAt: serverTimestamp()
+});
+
+// Create the permanent submission-control record.
+batch.set(submissionRef, {
+    userId: currentUser.uid,
+
+    surveyId:
+        "SurveyMars Consumer Pulse — Fashion Test",
+
+    submittedAt: serverTimestamp()
+});
+
+// Commit both operations together.
+await batch.commit();
 
 
         message.textContent =
