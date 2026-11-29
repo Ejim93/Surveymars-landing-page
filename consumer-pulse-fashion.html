@@ -489,10 +489,13 @@ import {
 import {
     getFirestore,
     collection,
-    addDoc,
+    doc,
+    getDocs,
+    query,
+    setDoc,
+    where,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
-
 
 const firebaseConfig = {
     apiKey: "AIzaSyDfY0BVSt_NIqUf3rwgPlRRXLJFLq7-7M8",
@@ -521,26 +524,74 @@ const message =
 let currentUser = null;
 
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
+
+    const submitButton =
+        document.getElementById("submitConsumerPulse");
 
     if (!user) {
 
         currentUser = null;
 
+        submitButton.disabled = true;
+
         message.textContent =
             "Please log in to SurveyMars before completing this research survey.";
-
-        form.querySelector("button[type='submit']").disabled = true;
 
         return;
     }
 
     currentUser = user;
 
-    form.querySelector("button[type='submit']").disabled = false;
+    submitButton.disabled = true;
+
+    message.textContent =
+        "Checking your previous submissions...";
+
+    try {
+
+        const previousResponses = await getDocs(
+            query(
+                collection(db, "consumerPulseResponses"),
+                where("userId", "==", user.uid),
+                where(
+                    "surveyId",
+                    "==",
+                    "SurveyMars Consumer Pulse — Fashion Test"
+                )
+            )
+        );
+
+        if (!previousResponses.empty) {
+
+            message.textContent =
+                "You have already submitted this research survey. Thank you!";
+
+            submitButton.disabled = true;
+
+            return;
+        }
+
+        message.textContent =
+            "You can now complete the research survey.";
+
+        submitButton.disabled = false;
+
+    } catch (error) {
+
+        console.error(
+            "Previous submission check error:",
+            error
+        );
+
+        message.textContent =
+            "Unable to check your previous submission. Please try again later.";
+
+        submitButton.disabled = true;
+
+    }
 
 });
-
 
 form.addEventListener("submit", async function(event) {
 
@@ -622,23 +673,24 @@ form.addEventListener("submit", async function(event) {
 
     try {
 
-        await addDoc(
-            collection(
-                db,
-                "consumerPulseResponses"
-            ),
-            {
-                userId: currentUser.uid,
+        await setDoc(
+    doc(
+        db,
+        "consumerPulseResponses",
+        currentUser.uid + "_consumerPulseFashionTest"
+    ),
+    {
+        userId: currentUser.uid,
 
-                surveyId:
-                    "SurveyMars Consumer Pulse — Fashion Test",
+        surveyId:
+            "SurveyMars Consumer Pulse — Fashion Test",
 
-                answers: answers,
+        answers: answers,
 
-                submittedAt:
-                    serverTimestamp()
-            }
-        );
+        submittedAt:
+            serverTimestamp()
+    }
+);
 
 
         message.textContent =
