@@ -927,14 +927,14 @@ async function loadPublishedResearchResults(user) {
 
             // RESEARCH REPORT PDF LINK
             if (
-                typeof results.reportUrl === "string" &&
-                /^https:\/\//i.test(results.reportUrl)
+                typeof results.researchReportUrl === "string" &&
+/^https:\/\//i.test(results.researchReportUrl)
             ) {
 
                 const reportLink =
                     document.createElement("a");
 
-                reportLink.href = results.reportUrl;
+                reportLink.href = results.researchReportUrl;
                 reportLink.target = "_blank";
                 reportLink.rel = "noopener noreferrer";
 
