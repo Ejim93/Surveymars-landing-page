@@ -827,65 +827,96 @@ onAuthStateChanged(auth, (user) => {
 const db = getFirestore(app);
         
 
+
 async function loadPublishedResearchResults(user) {
+
     const resultsList = document.getElementById(
         "researchResultsList"
     );
 
-    resultsList.textContent = "Loading published results...";
+    resultsList.textContent =
+        "Loading published results...";
 
     try {
-        // Find only this client's research projects.
+
+        // Get this client's research projects.
         const projectsQuery = query(
             collection(db, "researchProjects"),
             where("clientUid", "==", user.uid)
         );
 
-        const projectsSnapshot = await getDocs(projectsQuery);
+        const projectsSnapshot =
+            await getDocs(projectsQuery);
+
+        // Store the client's projects by document ID.
+        const projectsById = new Map();
+
+        projectsSnapshot.docs.forEach((projectDoc) => {
+            projectsById.set(
+                projectDoc.id,
+                projectDoc.data()
+            );
+        });
+
+        // Retrieve only this client's published results.
+        const publishedResultsQuery = query(
+            collection(db, "researchResults"),
+            where("clientUid", "==", user.uid),
+            where("resultsPublished", "==", true)
+        );
+
+        const resultsSnapshot =
+            await getDocs(publishedResultsQuery);
 
         resultsList.replaceChildren();
 
         let publishedCount = 0;
 
-        // Each results document uses its project's document ID.
-        for (const projectSnapshot of projectsSnapshot.docs) {
-            const resultsRef = doc(
-                db,
-                "researchResults",
-                projectSnapshot.id
-            );
+        // Display each published result.
+        resultsSnapshot.docs.forEach((resultDoc) => {
 
-            const resultsSnapshot = await getDoc(resultsRef);
+            const results = resultDoc.data();
 
-            if (!resultsSnapshot.exists()) {
-                continue;
-            }
-
-            const results = resultsSnapshot.data();
-
-            // Never display drafts to clients.
+            // Confirm the result belongs to this client.
             if (
-                results.projectId !== projectSnapshot.id ||
                 results.clientUid !== user.uid ||
                 results.resultsPublished !== true
             ) {
-                continue;
+                return;
+            }
+
+            // Match the result to its project.
+            const projectId =
+                results.projectId || resultDoc.id;
+
+            const project = projectsById.get(projectId);
+
+            // Do not display unrelated project results.
+            if (!project || projectId !== resultDoc.id) {
+                return;
             }
 
             const card = document.createElement("div");
             card.className = "panel";
 
+            // PROJECT TITLE
             const heading = document.createElement("h3");
-            heading.textContent =
-                projectSnapshot.data().projectTitle ||
-                "Research Results";
 
+            heading.textContent =
+                project.projectTitle || "Research Results";
+
+            // RESEARCH SUMMARY
             const summary = document.createElement("p");
+
             summary.textContent =
-                results.researchResultsSummary || "No summary available.";
+                results.researchResultsSummary ||
+                "No summary available.";
+
             summary.style.whiteSpace = "pre-wrap";
 
+            // RESPONSE COUNT
             const count = document.createElement("p");
+
             count.textContent =
                 "Number of responses: " +
                 Number(results.researchResponseCount || 0);
@@ -894,31 +925,41 @@ async function loadPublishedResearchResults(user) {
             card.appendChild(summary);
             card.appendChild(count);
 
-            if (results.researchReportUrl) {
-                const reportUrl = results.researchReportUrl;
+            // RESEARCH REPORT PDF LINK
+            if (
+                typeof results.reportUrl === "string" &&
+                /^https:\/\//i.test(results.reportUrl)
+            ) {
 
-                // Accept HTTPS report links only.
-                if (/^https:\/\//i.test(reportUrl)) {
-                    const reportLink = document.createElement("a");
-                    reportLink.href = reportUrl;
-                    reportLink.target = "_blank";
-                    reportLink.rel = "noopener noreferrer";
-                    reportLink.textContent = "Open Research Report";
+                const reportLink =
+                    document.createElement("a");
 
-                    card.appendChild(reportLink);
-                }
+                reportLink.href = results.reportUrl;
+                reportLink.target = "_blank";
+                reportLink.rel = "noopener noreferrer";
+
+                reportLink.textContent =
+                    "Open Research Report";
+
+                card.appendChild(reportLink);
             }
 
             resultsList.appendChild(card);
-            publishedCount++;
-        }
 
+            publishedCount++;
+
+        });
+
+        // Show a message when no published results exist.
         if (publishedCount === 0) {
+
             resultsList.textContent =
                 "No published research results are available for your projects yet.";
+
         }
 
     } catch (error) {
+
         console.error(
             "LOAD PUBLISHED RESULTS ERROR:",
             error
@@ -926,8 +967,11 @@ async function loadPublishedResearchResults(user) {
 
         resultsList.textContent =
             "Unable to load research results. Please try again later.";
+
     }
+
 }
+
 
 // ==========================================
 // LOAD CLIENT RESEARCH PROJECTS
