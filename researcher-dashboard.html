@@ -891,10 +891,10 @@ async function loadPublishedResearchResults(user) {
 
             const project = projectsById.get(projectId);
 
-            // Do not display unrelated project results.
-            if (!project || projectId !== resultDoc.id) {
-                return;
-            }
+            // Display results only when they match this client's project.
+if (!project) {
+    return;
+}
 
             const card = document.createElement("div");
             card.className = "panel";
