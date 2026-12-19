@@ -527,9 +527,9 @@ opacity: 1;
                     projects and client account.
                 </p>
 
-                <button disabled>
-                    Coming Soon
-                </button>
+                <button type="button" id="openSupportButton">
+    Open Client Support
+</button>
 
             </div>
 
@@ -561,6 +561,72 @@ opacity: 1;
         <!-- END RESEARCH RESULTS SECTION -->
 
         
+<!-- CLIENT SUPPORT WORKSPACE -->
+<section
+    id="clientSupportSection"
+    class="panel"
+    style="display: none; margin: 25px auto;"
+>
+    <h2>🎧 SurveyMars Client Support</h2>
+
+    <p>
+        Submit a support request and follow its progress.
+        Our team will respond to you through this portal.
+    </p>
+
+    <form id="clientSupportForm">
+
+        <label for="supportCategory">Support Category</label>
+        <select id="supportCategory" required>
+            <option value="">Choose a category</option>
+            <option value="Account Issues">Account Issues</option>
+            <option value="Research Projects">Research Projects</option>
+            <option value="Payments">Payments</option>
+            <option value="Technical Problems">Technical Problems</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label for="supportSubject">Subject</label>
+        <input
+            type="text"
+            id="supportSubject"
+            maxlength="150"
+            placeholder="Briefly describe the issue"
+            required
+        >
+
+        <label for="supportMessage">How can we help?</label>
+        <textarea
+            id="supportMessage"
+            rows="5"
+            maxlength="5000"
+            placeholder="Explain the issue you are experiencing..."
+            required
+        ></textarea>
+
+        <button type="submit" id="supportSubmitButton">
+            Submit Support Request
+        </button>
+
+    </form>
+
+    <h3 style="margin-top: 30px;">My Support Requests</h3>
+
+    <div id="clientSupportTicketsList">
+        Your support requests will appear here.
+    </div>
+
+    <button
+        type="button"
+        id="closeSupportButton"
+        style="margin-top: 20px;"
+    >
+        Close Support
+    </button>
+
+</section>
+<!-- END CLIENT SUPPORT WORKSPACE -->
+
         <!-- Research Project Submission Form -->
 
     <section
