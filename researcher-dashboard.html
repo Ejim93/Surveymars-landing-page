@@ -937,6 +937,7 @@ onAuthStateChanged(auth, (user) => {
 
     loadResearchProjects(user);
     loadPublishedResearchResults(user);
+    loadClientSupportTickets(user);
 
 }
 
@@ -944,6 +945,230 @@ onAuthStateChanged(auth, (user) => {
 
 const db = getFirestore(app);
         
+
+// ==========================================
+// CLIENT SUPPORT SYSTEM
+// ==========================================
+
+// OPEN AND CLOSE SUPPORT WORKSPACE
+
+const openSupportButton =
+    document.getElementById("openSupportButton");
+
+const closeSupportButton =
+    document.getElementById("closeSupportButton");
+
+const clientSupportSection =
+    document.getElementById("clientSupportSection");
+
+openSupportButton.addEventListener("click", () => {
+    clientSupportSection.style.display = "block";
+
+    clientSupportSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+    if (auth.currentUser) {
+        loadClientSupportTickets(auth.currentUser);
+    }
+});
+
+closeSupportButton.addEventListener("click", () => {
+    clientSupportSection.style.display = "none";
+});
+
+
+// LOAD CLIENT SUPPORT REQUESTS
+
+async function loadClientSupportTickets(user) {
+
+    const ticketsList =
+        document.getElementById("clientSupportTicketsList");
+
+    ticketsList.textContent = "Loading your support requests...";
+
+    try {
+
+        const ticketsQuery = query(
+            collection(db, "clientSupportTickets"),
+            where("clientUid", "==", user.uid)
+        );
+
+        const snapshot = await getDocs(ticketsQuery);
+
+        ticketsList.replaceChildren();
+
+        if (snapshot.empty) {
+            ticketsList.textContent =
+                "You have not submitted any support requests yet.";
+            return;
+        }
+
+        const tickets = snapshot.docs.slice();
+
+        tickets.sort((a, b) => {
+            const dateA = a.data().createdAt?.toMillis?.() || 0;
+            const dateB = b.data().createdAt?.toMillis?.() || 0;
+
+            return dateB - dateA;
+        });
+
+        tickets.forEach((ticketDoc) => {
+
+            const ticket = ticketDoc.data();
+
+            const card = document.createElement("div");
+            card.className = "support-ticket";
+
+            const subject = document.createElement("h4");
+            subject.textContent = ticket.subject || "Support Request";
+
+            const category = document.createElement("p");
+            category.textContent =
+                "Category: " + (ticket.category || "Other");
+
+            const status = document.createElement("p");
+            status.textContent =
+                "Status: " + (ticket.status || "pending")
+                    .replace(/_/g, " ")
+                    .toUpperCase();
+
+            const message = document.createElement("p");
+            message.textContent =
+                "Your message: " + (ticket.message || "");
+
+            card.appendChild(subject);
+            card.appendChild(category);
+            card.appendChild(status);
+            card.appendChild(message);
+
+            if (ticket.createdAt?.toDate) {
+                const date = document.createElement("p");
+
+                date.textContent =
+                    "Submitted: " +
+                    ticket.createdAt.toDate().toLocaleString();
+
+                card.appendChild(date);
+            }
+
+            if (
+                typeof ticket.adminReply === "string" &&
+                ticket.adminReply.trim() !== ""
+            ) {
+                const reply = document.createElement("div");
+                reply.className = "support-reply";
+
+                const replyTitle = document.createElement("strong");
+                replyTitle.textContent = "SurveyMars Administrator Reply";
+
+                const replyMessage = document.createElement("p");
+                replyMessage.textContent = ticket.adminReply;
+
+                reply.appendChild(replyTitle);
+                reply.appendChild(replyMessage);
+
+                card.appendChild(reply);
+            } else {
+                const waiting = document.createElement("p");
+                waiting.textContent =
+                    "No administrator reply yet.";
+
+                card.appendChild(waiting);
+            }
+
+            ticketsList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("LOAD SUPPORT TICKETS ERROR:", error);
+
+        ticketsList.textContent =
+            "Unable to load support requests: " +
+            (error.code || error.message);
+
+    }
+}
+
+
+// SUBMIT A CLIENT SUPPORT REQUEST
+
+const clientSupportForm =
+    document.getElementById("clientSupportForm");
+
+clientSupportForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const user = auth.currentUser;
+
+    if (!user) {
+        alert("Please log in before submitting a support request.");
+        return;
+    }
+
+    const category =
+        document.getElementById("supportCategory").value;
+
+    const subject =
+        document.getElementById("supportSubject").value.trim();
+
+    const message =
+        document.getElementById("supportMessage").value.trim();
+
+    if (!category || !subject || !message) {
+        alert("Please complete all support request fields.");
+        return;
+    }
+
+    const submitButton =
+        document.getElementById("supportSubmitButton");
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+
+    try {
+
+        await addDoc(
+            collection(db, "clientSupportTickets"),
+            {
+                clientUid: user.uid,
+                subject: subject,
+                category: category,
+                message: message,
+                status: "pending",
+                createdAt: serverTimestamp()
+            }
+        );
+
+        alert(
+            "Your support request has been submitted successfully."
+        );
+
+        clientSupportForm.reset();
+
+        await loadClientSupportTickets(user);
+
+    } catch (error) {
+
+        console.error("SUPPORT REQUEST ERROR:", error);
+
+        alert(
+            "Unable to submit your support request: " +
+            (error.code || error.message)
+        );
+
+    } finally {
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Support Request";
+
+    }
+
+});
 
 
 async function loadPublishedResearchResults(user) {
