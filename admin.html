@@ -2212,6 +2212,29 @@ if (ticketStatus === "pending") {
 
 
 // REFRESH SUPPORT REQUESTS
+   document
+    .getElementById("supportTicketSearch")
+    .addEventListener("input", function () {
+
+        const searchTerm = this.value.trim().toLowerCase();
+
+        const ticketCards = document.querySelectorAll(
+            "#adminSupportTickets .dashboard-card"
+        );
+
+        ticketCards.forEach((card) => {
+
+            const searchableText =
+                card.dataset.searchText || "";
+
+            card.style.display =
+                searchableText.includes(searchTerm)
+                    ? ""
+                    : "none";
+
+        });
+
+    }); 
 
 document
     .getElementById("refreshSupportTickets")
