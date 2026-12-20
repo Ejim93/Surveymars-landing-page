@@ -205,7 +205,15 @@
     placeholder="Search by ticket reference, subject, or category..."
     style="width:100%; padding:12px; margin:12px 0; box-sizing:border-box;"
 >
-
+<select
+    id="supportTicketStatusFilter"
+    style="width:100%; padding:12px; margin:8px 0; box-sizing:border-box;"
+>
+    <option value="all">All Support Tickets</option>
+    <option value="pending">Pending</option>
+    <option value="in_progress">In Progress</option>
+    <option value="resolved">Resolved</option>
+</select>
 <div id="adminSupportTickets">
     Support requests will appear here.
 </div>
@@ -2217,29 +2225,48 @@ if (ticketStatus === "pending") {
 
 
 // REFRESH SUPPORT REQUESTS
-   document
+   function filterSupportTickets() {
+
+    const searchTerm = document
+        .getElementById("supportTicketSearch")
+        .value.trim().toLowerCase();
+
+    const selectedStatus = document
+        .getElementById("supportTicketStatusFilter")
+        .value;
+
+    const ticketCards = document.querySelectorAll(
+        "#adminSupportTickets .dashboard-card"
+    );
+
+    ticketCards.forEach((card) => {
+
+        const searchableText =
+            card.dataset.searchText || "";
+
+        const ticketStatus =
+            card.dataset.ticketStatus || "";
+
+        const matchesSearch =
+            searchableText.includes(searchTerm);
+
+        const matchesStatus =
+            selectedStatus === "all" ||
+            ticketStatus === selectedStatus;
+
+        card.style.display =
+            matchesSearch && matchesStatus ? "" : "none";
+
+    });
+}
+
+document
     .getElementById("supportTicketSearch")
-    .addEventListener("input", function () {
+    .addEventListener("input", filterSupportTickets);
 
-        const searchTerm = this.value.trim().toLowerCase();
-
-        const ticketCards = document.querySelectorAll(
-            "#adminSupportTickets .dashboard-card"
-        );
-
-        ticketCards.forEach((card) => {
-
-            const searchableText =
-                card.dataset.searchText || "";
-
-            card.style.display =
-                searchableText.includes(searchTerm)
-                    ? ""
-                    : "none";
-
-        });
-
-    }); 
+document
+    .getElementById("supportTicketStatusFilter")
+    .addEventListener("change", filterSupportTickets);
 
 document
     .getElementById("refreshSupportTickets")
