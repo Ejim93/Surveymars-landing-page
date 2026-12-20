@@ -1992,11 +1992,29 @@ reference.style.fontWeight = "bold";
 
             message.style.whiteSpace = "pre-wrap";
 
-            const status = document.createElement("p");
+             const status = document.createElement("p");
 
-            status.textContent =
-                "Current Status: " +
-                (ticket.status || "pending").toUpperCase();
+const ticketStatus = (ticket.status || "pending").toLowerCase();
+
+status.textContent =
+    "Current Status: " +
+    ticketStatus.replace(/_/g, " ").toUpperCase();
+
+status.style.fontWeight = "bold";
+status.style.padding = "8px";
+status.style.borderRadius = "6px";
+status.style.display = "inline-block";
+
+if (ticketStatus === "pending") {
+    status.style.color = "#b45309";
+    status.style.backgroundColor = "#fff3cd";
+} else if (ticketStatus === "in_progress") {
+    status.style.color = "#1d4ed8";
+    status.style.backgroundColor = "#dbeafe";
+} else if (ticketStatus === "resolved") {
+    status.style.color = "#15803d";
+    status.style.backgroundColor = "#dcfce7";
+}
 
             card.appendChild(subject);
             card.appendChild(reference);
