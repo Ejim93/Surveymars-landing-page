@@ -186,6 +186,36 @@
 </div>
 
 
+<!-- CLIENT SUPPORT INBOX -->
+
+<div class="dashboard-card">
+
+    <h2>🎧 Client Support Inbox</h2>
+
+    <p>
+        View client support requests, reply to clients,
+        and manage support ticket status.
+    </p>
+
+    <p id="supportAdminMessage">
+        Loading support requests...
+    </p>
+
+    <div id="adminSupportTickets">
+        Support requests will appear here.
+    </div>
+
+    <button
+        type="button"
+        id="refreshSupportTickets"
+    >
+        Refresh Support Requests
+    </button>
+
+</div>
+
+<!-- END CLIENT SUPPORT INBOX -->
+
             <button id="logoutButton">
                 Log Out
             </button>
@@ -351,6 +381,7 @@ const refreshResearchProjects =
 await loadConsumerPulseResponses();
 await loadPendingCompletions();
 await loadResearchProjects();
+await loadClientSupportTickets();
 
 });  
 
@@ -1873,6 +1904,282 @@ async function saveResearchResults(
         { merge: true }
     );
 }
+
+// ==========================================
+// ADMINISTRATOR CLIENT SUPPORT INBOX
+// ==========================================
+
+async function loadClientSupportTickets() {
+
+    const ticketsBox =
+        document.getElementById("adminSupportTickets");
+
+    const messageBox =
+        document.getElementById("supportAdminMessage");
+
+    ticketsBox.textContent = "Loading support requests...";
+
+    try {
+
+        const ticketsQuery = query(
+            collection(db, "clientSupportTickets")
+        );
+
+        const snapshot = await getDocs(ticketsQuery);
+
+        ticketsBox.replaceChildren();
+
+        if (snapshot.empty) {
+
+            ticketsBox.textContent =
+                "There are no client support requests yet.";
+
+            messageBox.textContent = "0 support requests.";
+
+            return;
+        }
+
+        const tickets = snapshot.docs.slice();
+
+        tickets.sort((a, b) => {
+
+            const dateA =
+                a.data().createdAt?.toMillis?.() || 0;
+
+            const dateB =
+                b.data().createdAt?.toMillis?.() || 0;
+
+            return dateB - dateA;
+        });
+
+        messageBox.textContent =
+            snapshot.size + " support request(s) found.";
+
+        tickets.forEach((ticketDoc) => {
+
+            const ticket = ticketDoc.data();
+
+            const card = document.createElement("div");
+
+            card.className = "dashboard-card";
+
+            const subject = document.createElement("h3");
+
+            subject.textContent =
+                ticket.subject || "Support Request";
+
+            const client = document.createElement("p");
+
+            client.textContent =
+                "Client UID: " + (ticket.clientUid || "Unknown");
+
+            const category = document.createElement("p");
+
+            category.textContent =
+                "Category: " + (ticket.category || "Other");
+
+            const message = document.createElement("p");
+
+            message.textContent =
+                "Client Message: " + (ticket.message || "");
+
+            message.style.whiteSpace = "pre-wrap";
+
+            const status = document.createElement("p");
+
+            status.textContent =
+                "Current Status: " +
+                (ticket.status || "pending").toUpperCase();
+
+            card.appendChild(subject);
+            card.appendChild(client);
+            card.appendChild(category);
+            card.appendChild(message);
+
+            if (ticket.createdAt?.toDate) {
+
+                const date = document.createElement("p");
+
+                date.textContent =
+                    "Submitted: " +
+                    ticket.createdAt.toDate().toLocaleString();
+
+                card.appendChild(date);
+            }
+
+            card.appendChild(status);
+
+            // ADMINISTRATOR REPLY
+
+            const replyLabel = document.createElement("label");
+
+            replyLabel.textContent =
+                "Reply to Client:";
+
+            replyLabel.style.display = "block";
+            replyLabel.style.marginTop = "15px";
+
+            const replyInput = document.createElement("textarea");
+
+            replyInput.rows = 4;
+            replyInput.maxLength = 5000;
+            replyInput.placeholder =
+                "Write your response to the client...";
+
+            replyInput.value = ticket.adminReply || "";
+
+            replyInput.style.width = "100%";
+            replyInput.style.boxSizing = "border-box";
+            replyInput.style.marginTop = "8px";
+            replyInput.style.padding = "10px";
+
+            card.appendChild(replyLabel);
+            card.appendChild(replyInput);
+
+            // TICKET STATUS
+
+            const statusLabel = document.createElement("label");
+
+            statusLabel.textContent =
+                "Update Ticket Status:";
+
+            statusLabel.style.display = "block";
+            statusLabel.style.marginTop = "15px";
+
+            const statusSelect = document.createElement("select");
+
+            statusSelect.style.display = "block";
+            statusSelect.style.width = "100%";
+            statusSelect.style.padding = "10px";
+            statusSelect.style.marginTop = "8px";
+
+            const statusOptions = [
+                { value: "pending", label: "Pending" },
+                { value: "in_progress", label: "In Progress" },
+                { value: "resolved", label: "Resolved" }
+            ];
+
+            statusOptions.forEach((optionData) => {
+
+                const option = document.createElement("option");
+
+                option.value = optionData.value;
+                option.textContent = optionData.label;
+
+                statusSelect.appendChild(option);
+            });
+
+            const currentStatus =
+                statusOptions.some(
+                    option => option.value === ticket.status
+                )
+                    ? ticket.status
+                    : "pending";
+
+            statusSelect.value = currentStatus;
+
+            card.appendChild(statusLabel);
+            card.appendChild(statusSelect);
+
+            // SAVE REPLY AND STATUS
+
+            const saveButton = document.createElement("button");
+
+            saveButton.type = "button";
+            saveButton.textContent = "Save Reply & Status";
+
+            saveButton.style.marginTop = "15px";
+
+            saveButton.addEventListener("click", async () => {
+
+                const reply = replyInput.value.trim();
+
+                const newStatus = statusSelect.value;
+
+                if (reply.length > 5000) {
+                    alert("The reply must not exceed 5000 characters.");
+                    return;
+                }
+
+                const updateData = {
+                    status: newStatus
+                };
+
+                if (reply) {
+
+                    updateData.adminReply = reply;
+
+                    updateData.adminReplyUpdatedAt =
+                        serverTimestamp();
+                }
+
+                saveButton.disabled = true;
+
+                saveButton.textContent = "Saving...";
+
+                try {
+
+                    await updateDoc(
+                        doc(db, "clientSupportTickets", ticketDoc.id),
+                        updateData
+                    );
+
+                    alert(
+                        "Support ticket updated successfully."
+                    );
+
+                    await loadClientSupportTickets();
+
+                } catch (error) {
+
+                    console.error(
+                        "ADMIN SUPPORT UPDATE ERROR:",
+                        error
+                    );
+
+                    alert(
+                        "Unable to update support ticket: " +
+                        (error.code || error.message)
+                    );
+
+                    saveButton.disabled = false;
+
+                    saveButton.textContent =
+                        "Save Reply & Status";
+                }
+
+            });
+
+            card.appendChild(saveButton);
+
+            ticketsBox.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "ADMIN SUPPORT INBOX ERROR:",
+            error
+        );
+
+        messageBox.textContent =
+            "Unable to load support requests: " +
+            (error.code || error.message);
+
+        ticketsBox.textContent =
+            "Please refresh and try again.";
+
+    }
+
+}
+
+
+// REFRESH SUPPORT REQUESTS
+
+document
+    .getElementById("refreshSupportTickets")
+    .addEventListener("click", loadClientSupportTickets);
 
 </script>
 
