@@ -1449,10 +1449,9 @@ title.textContent =
     project.projectTitle || "Untitled Project";
 
 // PROJECT STATUS
-const status = document.createElement("p");
 status.textContent =
-    "Status: " + (project.status || "pending");
-
+    "Status: " +
+    normalizedStatus.replace(/_/g, " ").toUpperCase();
 // PROJECT LOCATION
 const location = document.createElement("p");
 location.textContent =
