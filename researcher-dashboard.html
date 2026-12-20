@@ -1131,11 +1131,15 @@ clientSupportForm.addEventListener("submit", async (event) => {
     submitButton.textContent = "Submitting...";
 
     try {
-
+const ticketReference =
+    "SM-SUPPORT-" +
+    Date.now().toString(36).toUpperCase() +
+    Math.random().toString(36).substring(2, 8).toUpperCase();
         await addDoc(
             collection(db, "clientSupportTickets"),
             {
                 clientUid: user.uid,
+                ticketReference: ticketReference,
                 subject: subject,
                 category: category,
                 message: message,
