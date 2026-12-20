@@ -1448,6 +1448,11 @@ const title = document.createElement("h3");
 title.textContent =
     project.projectTitle || "Untitled Project";
 
+// NORMALIZE PROJECT STATUS
+const normalizedStatus = String(
+    project.status || "pending"
+).toLowerCase().replace(/[\s-]+/g, "_");
+
 // PROJECT STATUS
 status.textContent =
     "Status: " +
@@ -1613,10 +1618,6 @@ detailsButton.addEventListener("click", () => {
 
 });
 
-// ADD CONTENT TO PROJECT CARD
-const normalizedStatus = String(
-    project.status || "pending"
-).toLowerCase().replace(/[\s-]+/g, "_");
 projectCard.appendChild(title);
 projectCard.appendChild(status);
 // EDIT AND RESUBMIT REJECTED PROJECTS ONLY
