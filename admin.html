@@ -1985,6 +1985,8 @@ async function loadClientSupportTickets() {
     ticket.subject || "",
     ticket.category || ""
 ].join(" ").toLowerCase();
+            card.dataset.ticketStatus =
+    (ticket.status || "pending").toLowerCase();
 
             const subject = document.createElement("h3");
 
