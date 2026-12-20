@@ -1972,6 +1972,11 @@ async function loadClientSupportTickets() {
             const card = document.createElement("div");
 
             card.className = "dashboard-card";
+            card.dataset.searchText = [
+    ticket.ticketReference || "",
+    ticket.subject || "",
+    ticket.category || ""
+].join(" ").toLowerCase();
 
             const subject = document.createElement("h3");
 
