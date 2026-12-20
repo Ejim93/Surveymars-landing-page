@@ -1967,6 +1967,13 @@ async function loadClientSupportTickets() {
 
             subject.textContent =
                 ticket.subject || "Support Request";
+            const reference = document.createElement("p");
+
+reference.textContent =
+    "Ticket Reference: " +
+    (ticket.ticketReference || "Not available");
+
+reference.style.fontWeight = "bold";
 
             const client = document.createElement("p");
 
@@ -1992,6 +1999,7 @@ async function loadClientSupportTickets() {
                 (ticket.status || "pending").toUpperCase();
 
             card.appendChild(subject);
+            card.appendChild(reference);
             card.appendChild(client);
             card.appendChild(category);
             card.appendChild(message);
