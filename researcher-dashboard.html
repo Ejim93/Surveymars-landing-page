@@ -1023,6 +1023,10 @@ async function loadClientSupportTickets(user) {
 
             const subject = document.createElement("h4");
             subject.textContent = ticket.subject || "Support Request";
+            const reference = document.createElement("p");
+reference.textContent =
+    "Ticket Reference: " +
+    (ticket.ticketReference || "Not available");
 
             const category = document.createElement("p");
             category.textContent =
@@ -1039,6 +1043,7 @@ async function loadClientSupportTickets(user) {
                 "Your message: " + (ticket.message || "");
 
             card.appendChild(subject);
+            card.appendChild(reference);
             card.appendChild(category);
             card.appendChild(status);
             card.appendChild(message);
