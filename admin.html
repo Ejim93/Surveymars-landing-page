@@ -214,6 +214,24 @@
     <option value="in_progress">In Progress</option>
     <option value="resolved">Resolved</option>
 </select>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:12px; margin:15px 0;">
+
+    <div class="dashboard-card">
+        <h3>Pending</h3>
+        <p id="supportPendingCount" style="font-size:26px; font-weight:bold; color:#ff9800;">0</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>In Progress</h3>
+        <p id="supportInProgressCount" style="font-size:26px; font-weight:bold; color:#2196f3;">0</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>Resolved</h3>
+        <p id="supportResolvedCount" style="font-size:26px; font-weight:bold; color:#4caf50;">0</p>
+    </div>
+
+</div>
 <div id="adminSupportTickets">
     Support requests will appear here.
 </div>
@@ -1946,6 +1964,35 @@ async function loadClientSupportTickets() {
         const snapshot = await getDocs(ticketsQuery);
 
         ticketsBox.replaceChildren();
+        // Count support tickets by status
+let pendingCount = 0;
+let inProgressCount = 0;
+let resolvedCount = 0;
+
+snapshot.docs.forEach((ticketDoc) => {
+
+    const ticket = ticketDoc.data();
+    const status = (ticket.status || "pending").toLowerCase();
+
+    if (status === "pending") {
+        pendingCount++;
+    } else if (status === "in_progress") {
+        inProgressCount++;
+    } else if (status === "resolved") {
+        resolvedCount++;
+    }
+
+});
+
+// Update the Support Summary
+document.getElementById("supportPendingCount").textContent =
+    pendingCount;
+
+document.getElementById("supportInProgressCount").textContent =
+    inProgressCount;
+
+document.getElementById("supportResolvedCount").textContent =
+    resolvedCount;
 
         if (snapshot.empty) {
 
