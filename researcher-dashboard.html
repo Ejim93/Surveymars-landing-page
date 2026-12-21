@@ -873,6 +873,7 @@ opacity: 1;
 
     </footer>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script type="module">
 
 import {
@@ -882,7 +883,7 @@ import {
 import {
     getAuth,
     onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+} f vsrom "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 import {
     getFirestore,
     collection,
@@ -944,7 +945,268 @@ onAuthStateChanged(auth, (user) => {
 });
 
 const db = getFirestore(app);
-        
+// ==========================================
+// UNIVERSAL RESEARCH REPORT BRAND SETTINGS
+// ==========================================
+
+const REPORT_BRAND = {
+    name: "SurveyMars",
+    tagline: "Mentorship & Opportunities",
+    logo: "surveymars-logo.png",
+    accentColor: [255, 152, 0]
+};
+
+  
+// ==========================================
+// UNIVERSAL RESEARCH REPORT PDF GENERATOR
+// ==========================================
+
+async function generateResearchReport(project, results) {
+
+    try {
+
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+            throw new Error("PDF library is not available.");
+        }
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF();
+
+        const pageWidth =
+            pdf.internal.pageSize.getWidth();
+
+        const pageHeight =
+            pdf.internal.pageSize.getHeight();
+
+        let y = 20;
+
+        // LOAD BRAND LOGO
+        let logoData = null;
+
+        try {
+            const logoImage = new Image();
+            logoImage.src = REPORT_BRAND.logo;
+
+            await new Promise((resolve, reject) => {
+                logoImage.onload = resolve;
+                logoImage.onerror = reject;
+            });
+
+            const canvas = document.createElement("canvas");
+            canvas.width = logoImage.naturalWidth;
+            canvas.height = logoImage.naturalHeight;
+
+            const context = canvas.getContext("2d");
+            context.drawImage(logoImage, 0, 0);
+
+            logoData = canvas.toDataURL("image/png");
+
+        } catch (logoError) {
+            console.warn("Report logo could not be loaded.");
+        }
+
+        // REPORT HEADER
+        if (logoData) {
+            pdf.addImage(logoData, "PNG", 15, 10, 35, 18);
+        }
+
+        pdf.setFontSize(10);
+        pdf.setTextColor(90, 90, 90);
+        pdf.text(REPORT_BRAND.name, 155, 17, {
+            align: "right"
+        });
+
+        pdf.text(REPORT_BRAND.tagline, 195, 23, {
+            align: "right"
+        });
+
+        pdf.setDrawColor(
+            ...REPORT_BRAND.accentColor
+        );
+
+        pdf.setLineWidth(1);
+        pdf.line(15, 34, pageWidth - 15, 34);
+
+        y = 45;
+
+        // PAGE SPACE CHECK
+        function checkPageSpace(required = 15) {
+
+            if (y + required > pageHeight - 20) {
+                pdf.addPage();
+                y = 20;
+            }
+        }
+
+        // ADD TEXT PARAGRAPH
+        function addParagraph(label, value) {
+
+            const text = String(value || "Not provided");
+
+            pdf.setFont("helvetica", "bold");
+            pdf.setFontSize(10);
+
+            const lines = pdf.splitTextToSize(
+                label,
+                pageWidth - 30
+            );
+
+            checkPageSpace(lines.length * 6 + 12);
+
+            pdf.text(lines, 15, y);
+            y += lines.length * 6;
+
+            pdf.setFont("helvetica", "normal");
+
+            const valueLines = pdf.splitTextToSize(
+                text,
+                pageWidth - 30
+            );
+
+            checkPageSpace(valueLines.length * 6 + 5);
+
+            pdf.text(valueLines, 15, y);
+            y += valueLines.length * 6 + 6;
+        }
+
+        // REPORT TITLE
+        pdf.setTextColor(23, 52, 92);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(17);
+
+        pdf.text("RESEARCH PROJECT REPORT", 15, y);
+
+        y += 13;
+
+        // PROJECT INFORMATION
+        addParagraph(
+            "Project Title",
+            project.projectTitle
+        );
+
+        addParagraph(
+            "Research Objectives",
+            project.researchObjectives
+        );
+
+        addParagraph(
+            "Target Audience",
+            project.targetAudience
+        );
+
+        addParagraph(
+            "Research Location",
+            project.targetLocation
+        );
+
+        addParagraph(
+            "Research Coverage",
+            project.researchCoverage
+        );
+
+        addParagraph(
+            "Additional Target Countries",
+            Array.isArray(project.additionalCountries)
+                ? project.additionalCountries.join(", ")
+                : "None specified"
+        );
+
+        // RESPONSE COUNT
+        addParagraph(
+            "Response Count (reported by research administrator)",
+            Number(results.researchResponseCount || 0).toLocaleString()
+        );
+
+        // PUBLISHED RESEARCH SUMMARY
+        checkPageSpace(25);
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(13);
+        pdf.setTextColor(23, 52, 92);
+
+        pdf.text("RESEARCH SUMMARY", 15, y);
+
+        y += 9;
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(10);
+        pdf.setTextColor(40, 40, 40);
+
+        const summaryLines = pdf.splitTextToSize(
+            String(
+                results.researchResultsSummary ||
+                "No research summary was provided."
+            ),
+            pageWidth - 30
+        );
+
+        checkPageSpace(summaryLines.length * 6);
+
+        pdf.text(summaryLines, 15, y);
+
+        // REPORT DATE
+        y += summaryLines.length * 6 + 12;
+
+        checkPageSpace(15);
+
+        pdf.setFontSize(9);
+        pdf.setTextColor(100, 100, 100);
+
+        pdf.text(
+            "Report generated: " + new Date().toLocaleString(),
+            15,
+            y
+        );
+
+        // PAGE FOOTERS
+        const totalPages = pdf.internal.getNumberOfPages();
+
+        for (let page = 1; page <= totalPages; page++) {
+
+            pdf.setPage(page);
+
+            pdf.setFontSize(8);
+            pdf.setTextColor(120, 120, 120);
+
+            pdf.text(
+                REPORT_BRAND.name + " | Research Report",
+                15,
+                pageHeight - 10
+            );
+
+            pdf.text(
+                "Page " + page + " of " + totalPages,
+                pageWidth - 15,
+                pageHeight - 10,
+                { align: "right" }
+            );
+        }
+
+        // SAVE REPORT
+        const safeTitle = String(
+            project.projectTitle || "Research"
+        )
+        .replace(/[^a-z0-9]+/gi, "-")
+        .replace(/^-|-$/g, "");
+
+        pdf.save(
+            REPORT_BRAND.name + "-" +
+            safeTitle + "-Research-Report.pdf"
+        );
+
+    } catch (error) {
+
+        console.error("PDF GENERATION ERROR:", error);
+
+        alert(
+            "Unable to generate the research report: " +
+            error.message
+        );
+
+    }
+
+}
+      
 
 // ==========================================
 // CLIENT SUPPORT SYSTEM
@@ -1292,11 +1554,45 @@ if (!project) {
                 "Number of responses: " +
                 Number(results.researchResponseCount || 0);
 
-            card.appendChild(heading);
-            card.appendChild(summary);
-            card.appendChild(count);
+            
+card.appendChild(heading);
+card.appendChild(summary);
+card.appendChild(count);
 
-            // RESEARCH REPORT PDF LINK
+// DOWNLOAD UNIVERSAL RESEARCH REPORT PDF
+const downloadButton = document.createElement("button");
+
+downloadButton.type = "button";
+downloadButton.textContent = "Download PDF Research Report";
+
+downloadButton.style.display = "block";
+downloadButton.style.marginTop = "15px";
+downloadButton.style.padding = "12px 18px";
+downloadButton.style.backgroundColor = "#ff9800";
+downloadButton.style.color = "#ffffff";
+downloadButton.style.border = "none";
+downloadButton.style.borderRadius = "6px";
+downloadButton.style.cursor = "pointer";
+downloadButton.style.fontWeight = "bold";
+
+downloadButton.addEventListener("click", async () => {
+
+    downloadButton.disabled = true;
+    downloadButton.textContent = "Generating PDF...";
+
+    try {
+        await generateResearchReport(project, results);
+    } finally {
+        downloadButton.disabled = false;
+        downloadButton.textContent = "Download PDF Research Report";
+    }
+
+});
+
+card.appendChild(downloadButton);
+
+// RESEARCH REPORT PDF LINK
+
             if (
                 typeof results.researchReportUrl === "string" &&
 /^https:\/\//i.test(results.researchReportUrl)
