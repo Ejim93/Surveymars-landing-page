@@ -1404,7 +1404,9 @@ console.log("Firebase project ID:", app.options.projectId);
             const filteredProjects = clientProjects.filter((doc) => {
 
                 const project = doc.data();
-                const projectStatus = project.status || "pending";
+                const projectStatus = String(
+    project.status || "pending"
+).toLowerCase().replace(/[\s-]+/g, "_");
 
                 if (selectedStatus === "all") {
                     return true;
@@ -1447,6 +1449,9 @@ projectCard.className = "panel";
 const title = document.createElement("h3");
 title.textContent =
     project.projectTitle || "Untitled Project";
+                
+// CREATE PROJECT STATUS ELEMENT
+const status = document.createElement("p");
 
 // NORMALIZE PROJECT STATUS
 const normalizedStatus = String(
