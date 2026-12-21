@@ -1,0 +1,2368 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SurveyMars | Research Client Portal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #243247;
+        }
+
+        header {
+            background: #ffffff;
+            padding: 16px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 2px 8px #00000008;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand img {
+            width: 145px;
+            max-width: 40vw;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .brand h2 {
+            color: #17345c;
+            font-size: 18px;
+        }
+
+        .brand small {
+            color: #718096;
+            font-size: 11px;
+        }
+
+        .portal-label {
+            background: #fff0df;
+            color: #c76712;
+            padding: 9px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #17345c, #28558a);
+            color: white;
+            padding: 30px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            line-height: 1.6;
+            color: #e3ebf7;
+        }
+
+        .section-title {
+            margin: 28px 0 16px;
+            color: #17345c;
+            font-size: 21px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid #e7edf5;
+        }
+
+        .stat-card h2 {
+            color: #17345c;
+            font-size: 30px;
+            margin: 10px 0;
+        }
+
+        .stat-card p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .stat-icon {
+            font-size: 24px;
+        }
+
+        .panel {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid #e7edf5;
+            margin-bottom: 22px;
+        }
+
+        .panel h3 {
+            color: #17345c;
+            margin-bottom: 14px;
+        }
+
+        .empty-state {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            padding: 30px 15px;
+            text-align: center;
+            border-radius: 10px;
+            line-height: 1.8;
+        }
+
+        .empty-state .symbol {
+            font-size: 35px;
+        }
+
+        .empty-state p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .action-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e7edf5;
+        }
+
+        .action-card h3 {
+            color: #17345c;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .action-card p {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .action-card button {
+            background: #ff9800;
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+opacity: 1;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 6px 10px;
+            background: #edf2f7;
+            color: #526174;
+            font-size: 11px;
+            border-radius: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 10px;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        @media (max-width: 850px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                width: 92%;
+                margin: 20px auto;
+            }
+
+            .welcome {
+                padding: 22px;
+            }
+
+            .welcome h1 {
+                font-size: 23px;
+            }
+
+            .stats {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+        }
+        /* Researcher Portal Navigation */
+.client-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    padding: 15px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid #eeeeee;
+    margin-bottom: 20px;
+}
+
+.client-nav a {
+    text-decoration: none;
+    color: #333333;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 6px;
+    transition: 0.2s ease;
+}
+
+.client-nav a:hover {
+    background: #fff0dc;
+    color: #f28c00;
+}
+
+/* Mobile Navigation */
+@media (max-width: 600px) {
+    .client-nav {
+        gap: 6px;
+        padding: 12px 8px;
+    }
+
+    .client-nav a {
+        font-size: 14px;
+        padding: 9px 10px;
+    }
+}
+        /* Research Project Form Styling */
+
+#researchProjectForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+#researchProjectForm label {
+    font-weight: 600;
+    color: #333333;
+    margin-top: 8px;
+}
+
+#researchProjectForm input,
+#researchProjectForm textarea,
+#researchProjectForm select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #d6dce5;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #ffffff;
+}
+
+#researchProjectForm input:focus,
+#researchProjectForm textarea:focus,
+#researchProjectForm select:focus {
+    outline: none;
+    border-color: #ff9800;
+    box-shadow: 0 0 0 2px rgba(255, 152, 0, 0.15);
+}
+
+#researchProjectForm textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+        
+#clientSupportForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+#clientSupportForm label {
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+#clientSupportForm input,
+#clientSupportForm textarea,
+#clientSupportForm select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d6dce5;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+}
+
+#clientSupportForm button,
+#closeSupportButton {
+    background: #ff9800;
+    color: white;
+    border: none;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.support-ticket {
+    background: #f8fafc;
+    border: 1px solid #e7edf5;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+    line-height: 1.7;
+}
+
+.support-reply {
+    background: #fff3e0;
+    padding: 12px;
+    border-radius: 6px;
+    margin-top: 12px;
+    white-space: pre-wrap;
+}
+
+    </style>
+</head>
+
+<body>
+
+    <header>
+
+        <div class="brand">
+
+            <img
+                src="surveymars-logo.png"
+                alt="SurveyMars Logo"
+            >
+
+            <div>
+                <h2>Research & Insights</h2>
+                <small>Business Client Portal</small>
+            </div>
+
+        </div>
+
+        <span class="portal-label">
+            CLIENT PORTAL
+        </span>
+
+    </header>
+
+
+
+    <nav class="client-nav">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#projects">My Projects</a>
+    <a href="#results">Research Results</a>
+    <a href="#support">Client Support</a>
+    <a href="consumer-pulse-fashion.html">Participate in Surveys</a>
+</nav>
+    <main class="container" id="dashboard">
+
+        <section class="welcome">
+
+            <h1>Welcome to SurveyMars</h1>
+
+            <p>
+                Your research workspace.
+                Manage research projects, track responses,
+                and explore meaningful insights.
+            </p>
+
+        </section>
+
+
+        <h2 class="section-title">
+            Dashboard Overview
+        </h2>
+
+
+        <section class="stats">
+
+            <div class="stat-card">
+    <span class="stat-icon">📁</span>
+    <h2 id="totalProjectsCount">0</h2>
+    <p>Total Projects</p>
+</div>
+
+            <div class="stat-card">
+    <span class="stat-icon">📊</span>
+    <h2 id="activeProjectsCount">0</h2>
+    <p>Active Projects</p>
+</div>
+
+            <div class="stat-card">
+    <span class="stat-icon">👥</span>
+    <h2 id="totalResponsesCount">0</h2>
+    <p>Total Responses</p>
+</div>
+
+            <div class="stat-card">
+                <span class="stat-icon">✅</span>
+                <h2>0</h2>
+                <p>Completed Projects</p>
+            </div>
+
+        </section>
+
+
+            <h2 class="section-title" id="projects">
+    My Research Projects
+</h2>
+        
+
+
+               
+<section class="panel">
+
+    <h3>Project Workspace</h3>
+
+    <!-- PROJECT STATUS FILTERS -->
+    <div class="project-filters" style="margin-bottom: 18px;">
+
+        <label for="projectStatusFilter">
+            Filter Projects by Status
+        </label>
+
+        <select
+            id="projectStatusFilter"
+            style="
+                display: block;
+                width: 100%;
+                max-width: 350px;
+                padding: 12px;
+                margin-top: 8px;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                background: white;
+                font-size: 15px;
+            "
+        >
+            <option value="all">All Projects</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="active">Active</option>
+            <option value="in_progress">In Progress</option>
+            <option value="completed">Completed</option>
+            <option value="rejected">Rejected</option>
+        </select>
+
+    </div>
+
+    <!-- PROJECT LIST -->
+    <div id="researchProjectsList">
+
+        <div class="empty-state">
+
+            <div class="symbol">📋</div>
+
+            <strong>Loading Your Research Projects...</strong>
+
+            <p>
+                Your submitted research projects
+                will appear here.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+
+        <h2 class="section-title">
+            Quick Access
+        </h2>
+
+
+        <section class="actions">
+
+            <div class="action-card">
+
+                <h3>➕ Submit Research Project</h3>
+
+                <p>
+                    Tell SurveyMars about your research
+                    needs and target audience.
+                </p>
+
+                
+<button
+    type="button"
+    id="openProjectFormButton"
+>
+    Submit Project
+</button>
+
+
+            </div>
+
+
+
+<div class="action-card">
+
+    <h3 id="results">📈 Research Results</h3>
+
+    <p>
+        Review survey responses, research
+        summaries and project insights.
+    </p>
+
+    <button type="button"
+        onclick="document.getElementById('researchResultsSection').scrollIntoView({behavior:'smooth'});">
+        View Research Results
+    </button>
+
+</div>
+
+
+
+            <div class="action-card">
+
+                <h3 id="support">🎧 Client Support</h3>
+
+                <p>
+                    Get assistance with your research
+                    projects and client account.
+                </p>
+
+                <button type="button" id="openSupportButton">
+    Open Client Support
+</button>
+
+            </div>
+
+        </section>
+        
+        
+        <!-- RESEARCH RESULTS SECTION -->
+        <section id="researchResultsSection">
+
+            <h2 class="section-title">
+                📈 Research Results
+            </h2>
+
+            <p>
+                View published research findings and reports
+                for your projects when they become available.
+            </p>
+
+            <div id="researchResultsList">
+
+                <p>
+                    Research results will appear here
+                    when SurveyMars publishes them.
+                </p>
+
+            </div>
+
+        </section>
+        <!-- END RESEARCH RESULTS SECTION -->
+
+        
+<!-- CLIENT SUPPORT WORKSPACE -->
+<section
+    id="clientSupportSection"
+    class="panel"
+    style="display: none; margin: 25px auto;"
+>
+    <h2>🎧 SurveyMars Client Support</h2>
+
+    <p>
+        Submit a support request and follow its progress.
+        Our team will respond to you through this portal.
+    </p>
+
+    <form id="clientSupportForm">
+
+        <label for="supportCategory">Support Category</label>
+        <select id="supportCategory" required>
+            <option value="">Choose a category</option>
+            <option value="Account Issues">Account Issues</option>
+            <option value="Research Projects">Research Projects</option>
+            <option value="Payments">Payments</option>
+            <option value="Technical Problems">Technical Problems</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label for="supportSubject">Subject</label>
+        <input
+            type="text"
+            id="supportSubject"
+            maxlength="150"
+            placeholder="Briefly describe the issue"
+            required
+        >
+
+        <label for="supportMessage">How can we help?</label>
+        <textarea
+            id="supportMessage"
+            rows="5"
+            maxlength="5000"
+            placeholder="Explain the issue you are experiencing..."
+            required
+        ></textarea>
+
+        <button type="submit" id="supportSubmitButton">
+            Submit Support Request
+        </button>
+
+    </form>
+
+    <h3 style="margin-top: 30px;">My Support Requests</h3>
+
+    <div id="clientSupportTicketsList">
+        Your support requests will appear here.
+    </div>
+
+    <button
+        type="button"
+        id="closeSupportButton"
+        style="margin-top: 20px;"
+    >
+        Close Support
+    </button>
+
+</section>
+<!-- END CLIENT SUPPORT WORKSPACE -->
+
+        <!-- Research Project Submission Form -->
+
+    <section
+        id="projectForm"
+        class="panel"
+        style="display: none; margin: 25px auto;"
+    >
+
+        <h2 id="projectFormTitle">Submit a Research Project</h2>
+
+        <p>
+            Tell SurveyMars about your research needs.
+            Our team will review your request.
+        </p>
+
+           <form id="researchProjectForm">
+
+    <label for="projectTitle">
+        Project Title
+    </label>
+
+    <input
+        type="text"
+        id="projectTitle"
+        name="projectTitle"
+        placeholder="Enter your research project title"
+        required
+    >
+
+    <label for="researchObjectives">
+        Research Objectives
+    </label>
+
+    <textarea
+        id="researchObjectives"
+        name="researchObjectives"
+        placeholder="What do you want to find out?"
+        rows="4"
+        required
+    ></textarea>
+
+    <label for="targetAudience">
+        Target Audience
+    </label>
+
+    <input
+        type="text"
+        id="targetAudience"
+        name="targetAudience"
+        placeholder="Who should participate in this research?"
+        required
+    >
+
+    
+<label for="targetCountry">
+    Primary Target Country *
+</label>
+
+<input
+    type="text"
+    id="targetCountry"
+    name="targetCountry"
+    list="countrySuggestions"
+    placeholder="e.g. Nigeria, Ghana, United Kingdom"
+    autocomplete="off"
+    required
+>
+
+<datalist id="countrySuggestions">
+    <option value="Nigeria">
+    <option value="Ghana">
+    <option value="Kenya">
+    <option value="South Africa">
+    <option value="United States">
+    <option value="United Kingdom">
+    <option value="Canada">
+    <option value="India">
+    <option value="Australia">
+    <option value="Germany">
+    <option value="France">
+    <option value="Brazil">
+</datalist>
+
+<label for="targetRegion">
+    State, Province or Region
+</label>
+
+<input
+    type="text"
+    id="targetRegion"
+    name="targetRegion"
+    placeholder="e.g. Rivers State, Ontario or Greater London"
+>
+
+<label for="targetCity">
+    City, Town or Area
+</label>
+
+<input
+    type="text"
+    id="targetCity"
+    name="targetCity"
+    placeholder="e.g. Port Harcourt, Toronto or London"
+>
+
+<label for="researchCoverage">
+    Research Coverage *
+</label>
+
+<select
+    id="researchCoverage"
+    name="researchCoverage"
+    required
+>
+    <option value="">Select research coverage</option>
+    <option value="City or region">Specific city or region</option>
+    <option value="Multiple regions">Multiple regions</option>
+    <option value="Nationwide">Nationwide</option>
+    <option value="International">International / multiple countries</option>
+</select>
+
+<label for="additionalCountries">
+    Additional Target Countries
+</label>
+
+<textarea
+    id="additionalCountries"
+    name="additionalCountries"
+    rows="3"
+    placeholder="Optional: Enter other countries, separated by commas"
+></textarea>
+
+
+    <input
+    type="hidden"
+    id="targetLocation"
+    name="targetLocation"
+>
+
+    <label for="respondentCount">
+        Estimated Number of Respondents
+    </label>
+
+    <input
+        type="number"
+        id="respondentCount"
+        name="respondentCount"
+        min="1"
+        placeholder="e.g. 500"
+        required
+    >
+
+    <label for="clientEmail">
+        Business Contact Email
+    </label>
+
+    <input
+        type="email"
+        id="clientEmail"
+        name="clientEmail"
+        placeholder="name@company.com"
+        required
+    >
+
+    <p>
+    Your project details will be securely submitted
+    to SurveyMars for review.
+</p>
+
+    <button type="submit" id="projectSubmitButton">
+    Submit Research Project
+</button>
+
+</form>
+
+        
+<button
+    type="button"
+    id="closeProjectFormButton"
+>
+    Close Form
+</button>
+
+
+    </main>
+
+
+    <footer>
+
+        SurveyMars Research & Insights<br>
+        Business Client Portal
+
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script type="module">
+
+import {
+    initializeApp
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+
+import {
+    getAuth,
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    serverTimestamp,
+    query,
+    where,
+    getDocs,
+    getDoc,
+    doc,
+    updateDoc
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+const firebaseConfig = {
+
+    apiKey: "AIzaSyDfY0BVSt_NIqUf3rwgPlRRXLJFLq7-7M8",
+
+    authDomain: "surveymars-11698.firebaseapp.com",
+
+    projectId: "surveymars-11698",
+
+    storageBucket: "surveymars-11698.firebasestorage.app",
+
+    messagingSenderId: "503727549780",
+
+    appId: "1:503727549780:web:326a85d7b1f7eca730acc1"
+
+};
+
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+        // ==========================================
+// CHECK CLIENT LOGIN
+// ==========================================
+
+onAuthStateChanged(auth, (user) => {
+
+    if (!user) {
+
+        alert("Please log in to access the Research Client Portal.");
+
+        window.location.href = "login.html";
+
+    } else {
+
+    console.log(
+        "Research client logged in:",
+        user.uid
+    );
+
+    loadResearchProjects(user);
+    loadPublishedResearchResults(user);
+    loadClientSupportTickets(user);
+
+}
+
+});
+
+const db = getFirestore(app);
+// ==========================================
+// UNIVERSAL RESEARCH REPORT BRAND SETTINGS
+// ==========================================
+
+const REPORT_BRAND = {
+    name: "SurveyMars",
+    tagline: "Mentorship & Opportunities",
+    logo: "surveymars-logo.png",
+    accentColor: [255, 152, 0]
+};
+
+  
+// ==========================================
+// UNIVERSAL RESEARCH REPORT PDF GENERATOR
+// ==========================================
+
+async function generateResearchReport(project, results) {
+
+    try {
+
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+            throw new Error("PDF library is not available.");
+        }
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF();
+
+        const pageWidth =
+            pdf.internal.pageSize.getWidth();
+
+        const pageHeight =
+            pdf.internal.pageSize.getHeight();
+
+        let y = 20;
+
+        // LOAD BRAND LOGO
+        let logoData = null;
+
+        try {
+            const logoImage = new Image();
+            logoImage.src = REPORT_BRAND.logo;
+
+            await new Promise((resolve, reject) => {
+                logoImage.onload = resolve;
+                logoImage.onerror = reject;
+            });
+
+            const canvas = document.createElement("canvas");
+            canvas.width = logoImage.naturalWidth;
+            canvas.height = logoImage.naturalHeight;
+
+            const context = canvas.getContext("2d");
+            context.drawImage(logoImage, 0, 0);
+
+            logoData = canvas.toDataURL("image/png");
+
+        } catch (logoError) {
+            console.warn("Report logo could not be loaded.");
+        }
+
+        // REPORT HEADER
+        if (logoData) {
+            pdf.addImage(logoData, "PNG", 15, 10, 35, 18);
+        }
+
+        pdf.setFontSize(10);
+        pdf.setTextColor(90, 90, 90);
+        pdf.text(REPORT_BRAND.name, 155, 17, {
+            align: "right"
+        });
+
+        pdf.text(REPORT_BRAND.tagline, 195, 23, {
+            align: "right"
+        });
+
+        pdf.setDrawColor(
+            ...REPORT_BRAND.accentColor
+        );
+
+        pdf.setLineWidth(1);
+        pdf.line(15, 34, pageWidth - 15, 34);
+
+        y = 45;
+
+        // PAGE SPACE CHECK
+        function checkPageSpace(required = 15) {
+
+            if (y + required > pageHeight - 20) {
+                pdf.addPage();
+                y = 20;
+            }
+        }
+
+        // ADD TEXT PARAGRAPH
+        function addParagraph(label, value) {
+
+            const text = String(value || "Not provided");
+
+            pdf.setFont("helvetica", "bold");
+            pdf.setFontSize(10);
+
+            const lines = pdf.splitTextToSize(
+                label,
+                pageWidth - 30
+            );
+
+            checkPageSpace(lines.length * 6 + 12);
+
+            pdf.text(lines, 15, y);
+            y += lines.length * 6;
+
+            pdf.setFont("helvetica", "normal");
+
+            const valueLines = pdf.splitTextToSize(
+                text,
+                pageWidth - 30
+            );
+
+            checkPageSpace(valueLines.length * 6 + 5);
+
+            pdf.text(valueLines, 15, y);
+            y += valueLines.length * 6 + 6;
+        }
+
+        // REPORT TITLE
+        pdf.setTextColor(23, 52, 92);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(17);
+
+        pdf.text("RESEARCH PROJECT REPORT", 15, y);
+
+        y += 13;
+
+        // PROJECT INFORMATION
+        addParagraph(
+            "Project Title",
+            project.projectTitle
+        );
+
+        addParagraph(
+            "Research Objectives",
+            project.researchObjectives
+        );
+
+        addParagraph(
+            "Target Audience",
+            project.targetAudience
+        );
+
+        addParagraph(
+            "Research Location",
+            project.targetLocation
+        );
+
+        addParagraph(
+            "Research Coverage",
+            project.researchCoverage
+        );
+
+        addParagraph(
+            "Additional Target Countries",
+            Array.isArray(project.additionalCountries)
+                ? project.additionalCountries.join(", ")
+                : "None specified"
+        );
+
+        // RESPONSE COUNT
+        addParagraph(
+            "Response Count (reported by research administrator)",
+            Number(results.researchResponseCount || 0).toLocaleString()
+        );
+
+        // PUBLISHED RESEARCH SUMMARY
+        checkPageSpace(25);
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(13);
+        pdf.setTextColor(23, 52, 92);
+
+        pdf.text("RESEARCH SUMMARY", 15, y);
+
+        y += 9;
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(10);
+        pdf.setTextColor(40, 40, 40);
+
+        const summaryLines = pdf.splitTextToSize(
+            String(
+                results.researchResultsSummary ||
+                "No research summary was provided."
+            ),
+            pageWidth - 30
+        );
+
+        checkPageSpace(summaryLines.length * 6);
+
+        pdf.text(summaryLines, 15, y);
+
+        // REPORT DATE
+        y += summaryLines.length * 6 + 12;
+
+        checkPageSpace(15);
+
+        pdf.setFontSize(9);
+        pdf.setTextColor(100, 100, 100);
+
+        pdf.text(
+            "Report generated: " + new Date().toLocaleString(),
+            15,
+            y
+        );
+
+        // PAGE FOOTERS
+        const totalPages = pdf.internal.getNumberOfPages();
+
+        for (let page = 1; page <= totalPages; page++) {
+
+            pdf.setPage(page);
+
+            pdf.setFontSize(8);
+            pdf.setTextColor(120, 120, 120);
+
+            pdf.text(
+                REPORT_BRAND.name + " | Research Report",
+                15,
+                pageHeight - 10
+            );
+
+            pdf.text(
+                "Page " + page + " of " + totalPages,
+                pageWidth - 15,
+                pageHeight - 10,
+                { align: "right" }
+            );
+        }
+
+        // SAVE REPORT
+        const safeTitle = String(
+            project.projectTitle || "Research"
+        )
+        .replace(/[^a-z0-9]+/gi, "-")
+        .replace(/^-|-$/g, "");
+
+        pdf.save(
+            REPORT_BRAND.name + "-" +
+            safeTitle + "-Research-Report.pdf"
+        );
+
+    } catch (error) {
+
+        console.error("PDF GENERATION ERROR:", error);
+
+        alert(
+            "Unable to generate the research report: " +
+            error.message
+        );
+
+    }
+
+}
+      
+
+// ==========================================
+// CLIENT SUPPORT SYSTEM
+// ==========================================
+
+// OPEN AND CLOSE SUPPORT WORKSPACE
+
+const openSupportButton =
+    document.getElementById("openSupportButton");
+
+const closeSupportButton =
+    document.getElementById("closeSupportButton");
+
+const clientSupportSection =
+    document.getElementById("clientSupportSection");
+
+openSupportButton.addEventListener("click", () => {
+    clientSupportSection.style.display = "block";
+
+    clientSupportSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+    if (auth.currentUser) {
+        loadClientSupportTickets(auth.currentUser);
+    }
+});
+
+closeSupportButton.addEventListener("click", () => {
+    clientSupportSection.style.display = "none";
+});
+
+
+// LOAD CLIENT SUPPORT REQUESTS
+
+async function loadClientSupportTickets(user) {
+
+    const ticketsList =
+        document.getElementById("clientSupportTicketsList");
+
+    ticketsList.textContent = "Loading your support requests...";
+
+    try {
+
+        const ticketsQuery = query(
+            collection(db, "clientSupportTickets"),
+            where("clientUid", "==", user.uid)
+        );
+
+        const snapshot = await getDocs(ticketsQuery);
+
+        ticketsList.replaceChildren();
+
+        if (snapshot.empty) {
+            ticketsList.textContent =
+                "You have not submitted any support requests yet.";
+            return;
+        }
+
+        const tickets = snapshot.docs.slice();
+
+        tickets.sort((a, b) => {
+            const dateA = a.data().createdAt?.toMillis?.() || 0;
+            const dateB = b.data().createdAt?.toMillis?.() || 0;
+
+            return dateB - dateA;
+        });
+
+        tickets.forEach((ticketDoc) => {
+
+            const ticket = ticketDoc.data();
+
+            const card = document.createElement("div");
+            card.className = "support-ticket";
+
+            const subject = document.createElement("h4");
+            subject.textContent = ticket.subject || "Support Request";
+            const reference = document.createElement("p");
+reference.textContent =
+    "Ticket Reference: " +
+    (ticket.ticketReference || "Not available");
+
+            const category = document.createElement("p");
+            category.textContent =
+                "Category: " + (ticket.category || "Other");
+
+            const status = document.createElement("p");
+
+const ticketStatus = (ticket.status || "pending").toLowerCase();
+
+status.textContent =
+    "Status: " + ticketStatus
+        .replace(/_/g, " ")
+        .toUpperCase();
+
+status.style.fontWeight = "bold";
+status.style.padding = "8px";
+status.style.borderRadius = "6px";
+status.style.display = "inline-block";
+
+if (ticketStatus === "pending") {
+    status.style.color = "#b45309";
+    status.style.backgroundColor = "#fff3cd";
+} else if (ticketStatus === "in_progress") {
+    status.style.color = "#1d4ed8";
+    status.style.backgroundColor = "#dbeafe";
+} else if (ticketStatus === "resolved") {
+    status.style.color = "#15803d";
+    status.style.backgroundColor = "#dcfce7";
+}
+
+            const message = document.createElement("p");
+            message.textContent =
+                "Your message: " + (ticket.message || "");
+
+            card.appendChild(subject);
+            card.appendChild(reference);
+            card.appendChild(category);
+            card.appendChild(status);
+            card.appendChild(message);
+
+            if (ticket.createdAt?.toDate) {
+                const date = document.createElement("p");
+
+                date.textContent =
+                    "Submitted: " +
+                    ticket.createdAt.toDate().toLocaleString();
+
+                card.appendChild(date);
+            }
+
+            if (
+                typeof ticket.adminReply === "string" &&
+                ticket.adminReply.trim() !== ""
+            ) {
+                const reply = document.createElement("div");
+                reply.className = "support-reply";
+
+                const replyTitle = document.createElement("strong");
+                replyTitle.textContent = "SurveyMars Administrator Reply";
+
+                const replyMessage = document.createElement("p");
+                replyMessage.textContent = ticket.adminReply;
+
+                reply.appendChild(replyTitle);
+                reply.appendChild(replyMessage);
+
+                card.appendChild(reply);
+            } else {
+                const waiting = document.createElement("p");
+                waiting.textContent =
+                    "No administrator reply yet.";
+
+                card.appendChild(waiting);
+            }
+
+            ticketsList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("LOAD SUPPORT TICKETS ERROR:", error);
+
+        ticketsList.textContent =
+            "Unable to load support requests: " +
+            (error.code || error.message);
+
+    }
+}
+
+
+// SUBMIT A CLIENT SUPPORT REQUEST
+
+const clientSupportForm =
+    document.getElementById("clientSupportForm");
+
+clientSupportForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const user = auth.currentUser;
+
+    if (!user) {
+        alert("Please log in before submitting a support request.");
+        return;
+    }
+
+    const category =
+        document.getElementById("supportCategory").value;
+
+    const subject =
+        document.getElementById("supportSubject").value.trim();
+
+    const message =
+        document.getElementById("supportMessage").value.trim();
+
+    if (!category || !subject || !message) {
+        alert("Please complete all support request fields.");
+        return;
+    }
+
+    const submitButton =
+        document.getElementById("supportSubmitButton");
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+
+    try {
+const ticketReference =
+    "SM-SUPPORT-" +
+    Date.now().toString(36).toUpperCase() +
+    Math.random().toString(36).substring(2, 8).toUpperCase();
+        await addDoc(
+            collection(db, "clientSupportTickets"),
+            {
+                clientUid: user.uid,
+                ticketReference: ticketReference,
+                subject: subject,
+                category: category,
+                message: message,
+                status: "pending",
+                createdAt: serverTimestamp()
+            }
+        );
+
+        alert(
+            "Your support request has been submitted successfully."
+        );
+
+        clientSupportForm.reset();
+
+        await loadClientSupportTickets(user);
+
+    } catch (error) {
+
+        console.error("SUPPORT REQUEST ERROR:", error);
+
+        alert(
+            "Unable to submit your support request: " +
+            (error.code || error.message)
+        );
+
+    } finally {
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Support Request";
+
+    }
+
+});
+
+
+async function loadPublishedResearchResults(user) {
+
+    const resultsList = document.getElementById(
+        "researchResultsList"
+    );
+
+    resultsList.textContent =
+        "Loading published results...";
+
+    try {
+
+        // Get this client's research projects.
+        const projectsQuery = query(
+            collection(db, "researchProjects"),
+            where("clientUid", "==", user.uid)
+        );
+
+        const projectsSnapshot =
+            await getDocs(projectsQuery);
+
+        // Store the client's projects by document ID.
+        const projectsById = new Map();
+
+        projectsSnapshot.docs.forEach((projectDoc) => {
+            projectsById.set(
+                projectDoc.id,
+                projectDoc.data()
+            );
+        });
+
+        // Retrieve only this client's published results.
+        const publishedResultsQuery = query(
+            collection(db, "researchResults"),
+            where("clientUid", "==", user.uid),
+            where("resultsPublished", "==", true)
+        );
+
+        const resultsSnapshot =
+            await getDocs(publishedResultsQuery);
+
+        resultsList.replaceChildren();
+
+        let publishedCount = 0;
+
+        // Display each published result.
+        resultsSnapshot.docs.forEach((resultDoc) => {
+
+            const results = resultDoc.data();
+
+            // Confirm the result belongs to this client.
+            if (
+                results.clientUid !== user.uid ||
+                results.resultsPublished !== true
+            ) {
+                return;
+            }
+
+            // Match the result to its project.
+            const projectId =
+                results.projectId || resultDoc.id;
+
+            const project = projectsById.get(projectId);
+
+            // Display results only when they match this client's project.
+if (!project) {
+    return;
+}
+
+            const card = document.createElement("div");
+            card.className = "panel";
+
+            // PROJECT TITLE
+            const heading = document.createElement("h3");
+
+            heading.textContent =
+                project.projectTitle || "Research Results";
+
+            // RESEARCH SUMMARY
+            const summary = document.createElement("p");
+
+            summary.textContent =
+                results.researchResultsSummary ||
+                "No summary available.";
+
+            summary.style.whiteSpace = "pre-wrap";
+
+            // RESPONSE COUNT
+            const count = document.createElement("p");
+
+            count.textContent =
+                "Number of responses: " +
+                Number(results.researchResponseCount || 0);
+
+            
+card.appendChild(heading);
+card.appendChild(summary);
+card.appendChild(count);
+
+// DOWNLOAD UNIVERSAL RESEARCH REPORT PDF
+const downloadButton = document.createElement("button");
+
+downloadButton.type = "button";
+downloadButton.textContent = "Download PDF Research Report";
+
+downloadButton.style.display = "block";
+downloadButton.style.marginTop = "15px";
+downloadButton.style.padding = "12px 18px";
+downloadButton.style.backgroundColor = "#ff9800";
+downloadButton.style.color = "#ffffff";
+downloadButton.style.border = "none";
+downloadButton.style.borderRadius = "6px";
+downloadButton.style.cursor = "pointer";
+downloadButton.style.fontWeight = "bold";
+
+downloadButton.addEventListener("click", async () => {
+
+    downloadButton.disabled = true;
+    downloadButton.textContent = "Generating PDF...";
+
+    try {
+        await generateResearchReport(project, results);
+    } finally {
+        downloadButton.disabled = false;
+        downloadButton.textContent = "Download PDF Research Report";
+    }
+
+});
+
+card.appendChild(downloadButton);
+
+// RESEARCH REPORT PDF LINK
+
+            if (
+                typeof results.researchReportUrl === "string" &&
+/^https:\/\//i.test(results.researchReportUrl)
+            ) {
+
+                const reportLink =
+                    document.createElement("a");
+
+                reportLink.href = results.researchReportUrl;
+                reportLink.target = "_blank";
+                reportLink.rel = "noopener noreferrer";
+
+                reportLink.textContent =
+                    "Open Research Report";
+
+                card.appendChild(reportLink);
+            }
+
+            resultsList.appendChild(card);
+
+            publishedCount++;
+
+        });
+
+        // Show a message when no published results exist.
+        if (publishedCount === 0) {
+
+            resultsList.textContent =
+                "No published research results are available for your projects yet.";
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "LOAD PUBLISHED RESULTS ERROR:",
+            error
+        );
+
+        resultsList.textContent =
+            "Unable to load research results. Please try again later.";
+
+    }
+
+}
+
+
+// ==========================================
+// LOAD CLIENT RESEARCH PROJECTS
+// ==========================================
+
+
+async function loadResearchProjects(user) {
+
+    const projectsList =
+        document.getElementById("researchProjectsList");
+
+    const statusFilter =
+        document.getElementById("projectStatusFilter");
+
+    projectsList.innerHTML = "<p>Loading your projects...</p>";
+
+    try {
+
+        const projectsQuery = query(
+            collection(db, "researchProjects"),
+            where("clientUid", "==", user.uid)
+        );
+
+        const snapshot = await getDocs(projectsQuery);
+        
+console.log("Logged-in client UID:", user.uid);
+console.log("Firebase project ID:", app.options.projectId);
+        
+        console.log("SurveyMars project count:", snapshot.size);
+
+        // Update Total Projects statistic
+        document.getElementById("totalProjectsCount").textContent =
+            snapshot.size;
+
+        // Update Active Projects statistic
+        const activeProjects = snapshot.docs.filter((doc) => {
+
+            const status = doc.data().status;
+
+            return [
+                "approved",
+                "active",
+                "in_progress"
+            ].includes(status);
+
+        });
+
+        document.getElementById("activeProjectsCount").textContent =
+            activeProjects.length;
+
+        // Keep all client projects in memory
+        const clientProjects = snapshot.docs;
+
+        // Display projects based on selected status
+        function displayFilteredProjects() {
+
+            const selectedStatus = statusFilter.value;
+
+            const filteredProjects = clientProjects.filter((doc) => {
+
+                const project = doc.data();
+                const projectStatus = String(
+    project.status || "pending"
+).toLowerCase().replace(/[\s-]+/g, "_");
+
+                if (selectedStatus === "all") {
+                    return true;
+                }
+
+                return projectStatus === selectedStatus;
+
+            });
+
+            // Show message if no projects match
+            if (filteredProjects.length === 0) {
+
+                projectsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="symbol">📋</div>
+
+                        <strong>No projects found</strong>
+
+                        <p>
+                            No projects match the selected status.
+                        </p>
+                    </div>
+                `;
+
+                return;
+            }
+
+            projectsList.innerHTML = "";
+
+            filteredProjects.forEach((documentSnapshot) => {
+
+                const project = documentSnapshot.data();
+
+                
+ 
+const projectCard = document.createElement("div");
+projectCard.className = "panel";
+
+// PROJECT TITLE
+const title = document.createElement("h3");
+title.textContent =
+    project.projectTitle || "Untitled Project";
+                
+// CREATE PROJECT STATUS ELEMENT
+const status = document.createElement("p");
+
+// NORMALIZE PROJECT STATUS
+const normalizedStatus = String(
+    project.status || "pending"
+).toLowerCase().replace(/[\s-]+/g, "_");
+
+// PROJECT STATUS
+status.textContent =
+    "Status: " +
+    normalizedStatus.replace(/_/g, " ").toUpperCase();
+// PROJECT LOCATION
+const location = document.createElement("p");
+location.textContent =
+    "Location: " +
+    (project.targetLocation || "Not specified");
+
+// RESPONDENT COUNT
+const respondents = document.createElement("p");
+respondents.textContent =
+    "Estimated Respondents: " +
+    (project.respondentCount || "Not specified");
+
+// SUBMISSION DATE
+const submitted = document.createElement("p");
+
+if (project.submittedAt) {
+    submitted.textContent =
+        "Submitted: " +
+        project.submittedAt.toDate()
+            .toLocaleDateString();
+}
+
+// VIEW DETAILS BUTTON
+const detailsButton = document.createElement("button");
+
+detailsButton.type = "button";
+detailsButton.textContent = "View Details";
+
+detailsButton.style.padding = "10px 16px";
+detailsButton.style.marginTop = "10px";
+detailsButton.style.background = "#ff9800";
+detailsButton.style.color = "white";
+detailsButton.style.border = "none";
+detailsButton.style.borderRadius = "6px";
+detailsButton.style.cursor = "pointer";
+
+// FULL PROJECT DETAILS PANEL
+const detailsPanel = document.createElement("div");
+
+detailsPanel.style.display = "none";
+detailsPanel.style.marginTop = "15px";
+detailsPanel.style.padding = "12px";
+detailsPanel.style.borderTop = "1px solid #ddd";
+
+// PROJECT OBJECTIVES
+const objectives = document.createElement("p");
+objectives.textContent =
+    "Research Objectives: " +
+    (project.researchObjectives || "Not provided");
+
+// TARGET AUDIENCE
+const audience = document.createElement("p");
+audience.textContent =
+    "Target Audience: " +
+    (project.targetAudience || "Not specified");
+
+// CLIENT EMAIL
+const email = document.createElement("p");
+email.textContent =
+    "Client Email: " +
+    (project.clientEmail || "Not provided");
+
+// ADD DETAILS TO PANEL
+                
+ // PROJECT STATUS TRACKING
+const trackingTitle = document.createElement("h4");
+trackingTitle.textContent = "Project Progress";
+detailsPanel.appendChild(trackingTitle);
+
+const currentStatus = (project.status || "pending").toLowerCase();
+
+const statusMessages = {
+    pending: "Your project has been submitted and is awaiting administrator review.",
+    approved: "Your project has been approved. The next step is to begin the research work.",
+    active: "Your project is active.",
+    in_progress: "Research work is currently in progress.",
+    completed: "Your project has been marked as completed.",
+    rejected: "Your project was rejected. Please contact the administrator for clarification."
+};
+
+const trackingMessage = document.createElement("p");
+trackingMessage.textContent =
+    statusMessages[currentStatus] ||
+    "Current status: " + currentStatus;
+
+detailsPanel.appendChild(trackingMessage);
+
+// STATUS PROGRESS INDICATOR
+const progressSteps = [
+    { value: "pending", label: "Submitted" },
+    { value: "approved", label: "Approved" },
+    { value: "active", label: "Active" },
+    { value: "in_progress", label: "In Progress" },
+    { value: "completed", label: "Completed" }
+];
+
+if (currentStatus === "rejected") {
+    const rejectedLabel = document.createElement("p");
+    rejectedLabel.textContent = "Project status: Rejected";
+    rejectedLabel.style.color = "#c62828";
+    rejectedLabel.style.fontWeight = "bold";
+    detailsPanel.appendChild(rejectedLabel);
+} else {
+    const progressList = document.createElement("ol");
+
+    progressSteps.forEach((step) => {
+        const item = document.createElement("li");
+        item.textContent = step.label;
+
+        if (step.value === currentStatus) {
+            item.textContent += " — Current status";
+            item.style.fontWeight = "bold";
+            item.style.color = "#e68900";
+        }
+
+        progressList.appendChild(item);
+    });
+
+    detailsPanel.appendChild(progressList);
+}
+
+
+detailsPanel.appendChild(objectives);
+detailsPanel.appendChild(audience);
+detailsPanel.appendChild(email);
+
+// ADMINISTRATOR FEEDBACK
+const feedbackTitle = document.createElement("h4");
+feedbackTitle.textContent = "Administrator Feedback";
+detailsPanel.appendChild(feedbackTitle);
+
+const feedbackMessage = document.createElement("p");
+feedbackMessage.textContent =
+    project.adminFeedback ||
+    "No feedback from the administrator yet.";
+
+feedbackMessage.style.whiteSpace = "pre-wrap";
+feedbackMessage.style.padding = "10px";
+feedbackMessage.style.background = "#fff3e0";
+feedbackMessage.style.borderRadius = "6px";
+
+detailsPanel.appendChild(feedbackMessage);
+
+
+// TOGGLE DETAILS VISIBILITY
+detailsButton.addEventListener("click", () => {
+
+    if (detailsPanel.style.display === "none") {
+
+        detailsPanel.style.display = "block";
+        detailsButton.textContent = "Hide Details";
+
+    } else {
+
+        detailsPanel.style.display = "none";
+        detailsButton.textContent = "View Details";
+
+    }
+
+});
+
+projectCard.appendChild(title);
+projectCard.appendChild(status);
+// EDIT AND RESUBMIT REJECTED PROJECTS ONLY
+if (normalizedStatus === "rejected") {
+
+    const editButton = document.createElement("button");
+
+    editButton.type = "button";
+    editButton.textContent = "Edit & Resubmit";
+
+    editButton.style.padding = "10px 16px";
+    editButton.style.marginTop = "10px";
+    editButton.style.marginRight = "10px";
+    editButton.style.background = "#17345c";
+    editButton.style.color = "white";
+    editButton.style.border = "none";
+    editButton.style.borderRadius = "6px";
+    editButton.style.cursor = "pointer";
+
+    editButton.addEventListener("click", () => {
+
+        editingProjectId = documentSnapshot.id;
+
+        document.getElementById("projectTitle").value =
+            project.projectTitle || "";
+
+        document.getElementById("researchObjectives").value =
+            project.researchObjectives || "";
+
+        document.getElementById("targetAudience").value =
+            project.targetAudience || "";
+
+        document.getElementById("targetCountry").value =
+            project.targetCountry || "";
+
+        document.getElementById("targetRegion").value =
+            project.targetRegion || "";
+
+        document.getElementById("targetCity").value =
+            project.targetCity || "";
+
+        document.getElementById("researchCoverage").value =
+            project.researchCoverage || "";
+
+        document.getElementById("additionalCountries").value =
+            Array.isArray(project.additionalCountries)
+                ? project.additionalCountries.join(", ")
+                : "";
+
+        document.getElementById("targetLocation").value =
+            project.targetLocation || "";
+
+        document.getElementById("respondentCount").value =
+            project.respondentCount || "";
+
+        document.getElementById("clientEmail").value =
+            project.clientEmail || "";
+
+        document.getElementById("projectFormTitle").textContent =
+            "Edit Rejected Research Project";
+
+        document.getElementById("projectSubmitButton").textContent =
+            "Resubmit for Review";
+
+        document.getElementById("projectForm").style.display = "block";
+
+        document.getElementById("projectForm").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    });
+
+    projectCard.appendChild(editButton);
+}
+const projectStatusMessages = {
+    pending: "⏳ Your project is awaiting administrator review.",
+    approved: "✅ Your project has been approved.",
+    active: "🚀 Your research project is underway.",
+    in_progress: "🚀 Your research project is underway.",
+    completed: "🎉 Your research project has been completed.",
+    rejected: "⚠️ Your project was not approved. Please review administrator feedback."
+};
+
+const statusMessage = projectStatusMessages[normalizedStatus];
+
+if (statusMessage) {
+    const statusNotice = document.createElement("p");
+    statusNotice.textContent = statusMessage;
+    statusNotice.style.padding = "10px";
+    statusNotice.style.margin = "8px 0";
+    statusNotice.style.borderRadius = "6px";
+    statusNotice.style.background = "#fff3e0";
+    statusNotice.style.color = "#8a4b08";
+    statusNotice.style.fontSize = "14px";
+
+    projectCard.appendChild(statusNotice);
+}
+
+projectCard.appendChild(location);
+projectCard.appendChild(respondents);
+projectCard.appendChild(submitted);
+                
+ 
+ // ADMINISTRATOR FEEDBACK NOTIFICATION
+if (
+    typeof project.adminFeedback === "string" &&
+    project.adminFeedback.trim().length > 0
+) {
+    const feedbackNotice = document.createElement("div");
+
+    feedbackNotice.style.background = "#fff3e0";
+    feedbackNotice.style.color = "#8a4b08";
+    feedbackNotice.style.padding = "12px";
+    feedbackNotice.style.borderRadius = "6px";
+    feedbackNotice.style.marginTop = "10px";
+
+    // Check whether the latest feedback was read
+    const feedbackUpdatedAt = project.feedbackUpdatedAt;
+    const feedbackReadAt = project.feedbackReadAt;
+
+    const feedbackAlreadyRead =
+        feedbackUpdatedAt &&
+        feedbackReadAt &&
+        feedbackReadAt.toMillis() >= feedbackUpdatedAt.toMillis();
+
+    const feedbackNoticeText = document.createElement("p");
+
+    feedbackNoticeText.textContent = feedbackAlreadyRead
+        ? "✅ Administrator Feedback Read"
+        : "📩 Administrator Feedback Available";
+
+    feedbackNoticeText.style.fontWeight = "bold";
+    feedbackNoticeText.style.marginBottom = "10px";
+
+    feedbackNotice.appendChild(feedbackNoticeText);
+
+    if (!feedbackAlreadyRead) {
+        const markReadButton = document.createElement("button");
+
+        markReadButton.type = "button";
+        markReadButton.textContent = "Mark as Read";
+        markReadButton.style.padding = "9px 14px";
+        markReadButton.style.background = "#ff9800";
+        markReadButton.style.color = "#ffffff";
+        markReadButton.style.border = "none";
+        markReadButton.style.borderRadius = "5px";
+        markReadButton.style.cursor = "pointer";
+
+        markReadButton.addEventListener("click", async () => {
+            markReadButton.disabled = true;
+            markReadButton.textContent = "Saving...";
+
+            try {
+                await updateDoc(
+                    doc(db, "researchProjects", documentSnapshot.id),
+                    {
+                        feedbackReadAt: serverTimestamp()
+                    }
+                );
+
+                feedbackNoticeText.textContent =
+                    "✅ Administrator Feedback Read";
+
+                markReadButton.remove();
+
+            } catch (error) {
+                console.error("MARK FEEDBACK READ ERROR:", error);
+
+                markReadButton.disabled = false;
+                markReadButton.textContent = "Mark as Read";
+
+                alert(
+                    "Could not mark feedback as read: " +
+                    (error.code || error.message)
+                );
+            }
+        });
+
+        feedbackNotice.appendChild(markReadButton);
+    }
+
+    projectCard.appendChild(feedbackNotice);
+}
+
+
+
+projectCard.appendChild(detailsButton);
+projectCard.appendChild(detailsPanel);
+
+// ADD CARD TO PROJECT LIST
+projectsList.appendChild(projectCard);
+            
+            });
+
+        }
+
+        // Apply filter when dropdown changes
+        statusFilter.onchange = displayFilteredProjects;
+
+        // Display initial results
+        displayFilteredProjects();
+
+    } catch (error) {
+
+        console.error("LOAD PROJECTS ERROR:", error);
+
+        projectsList.innerHTML =
+            "<p>Unable to load projects: " +
+            (error.code || error.message) +
+            "</p>";
+
+    }
+}
+
+
+// ==========================================
+// RESEARCH PROJECT SUBMISSION
+// ==========================================
+        // Stores the ID of a rejected project being edited.
+// Null means the client is submitting a new project.
+let editingProjectId = null;
+        
+
+const openProjectFormButton =
+    document.getElementById("openProjectFormButton");
+
+const closeProjectFormButton =
+    document.getElementById("closeProjectFormButton");
+
+const projectFormSection =
+    document.getElementById("projectForm");
+
+// OPEN A NEW PROJECT FORM
+openProjectFormButton.addEventListener("click", () => {
+
+    editingProjectId = null;
+
+    researchProjectForm.reset();
+
+    document.getElementById("projectFormTitle").textContent =
+        "Submit a Research Project";
+
+    document.getElementById("projectSubmitButton").textContent =
+        "Submit Research Project";
+    projectFormSection.style.display = "block";
+
+    projectFormSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+});
+
+// CLOSE THE FORM AND CANCEL EDITING MODE
+closeProjectFormButton.addEventListener("click", () => {
+
+    editingProjectId = null;
+
+    researchProjectForm.reset();
+
+    document.getElementById("projectFormTitle").textContent =
+        "Submit a Research Project";
+
+    document.getElementById("projectSubmitButton").textContent =
+        "Submit Research Project";
+
+    projectFormSection.style.display = "none";
+
+});
+
+const researchProjectForm =
+    document.getElementById("researchProjectForm");
+
+researchProjectForm.addEventListener(
+    "submit",
+    async (event) => {
+
+        event.preventDefault();
+
+        const user = auth.currentUser;
+
+        if (!user) {
+            alert("Please log in before submitting a project.");
+            return;
+        }
+
+        const projectTitle =
+            document.getElementById("projectTitle").value.trim();
+
+        const researchObjectives =
+            document.getElementById("researchObjectives").value.trim();
+
+        const targetAudience =
+            document.getElementById("targetAudience").value.trim();
+
+        
+const targetCountry =
+    document.getElementById("targetCountry").value.trim();
+
+const targetRegion =
+    document.getElementById("targetRegion").value.trim();
+
+const targetCity =
+    document.getElementById("targetCity").value.trim();
+
+const researchCoverage =
+    document.getElementById("researchCoverage").value;
+
+const additionalCountries =
+    document.getElementById("additionalCountries").value
+        .split(",")
+        .map(country => country.trim())
+        .filter(Boolean);
+
+// Keep the existing targetLocation field for compatibility
+// with project cards and older project records.
+const targetLocation = [
+    targetCity,
+    targetRegion,
+    targetCountry,
+    additionalCountries.length
+        ? "Additional countries: " + additionalCountries.join(", ")
+        : ""
+].filter(Boolean).join(", ");
+
+
+        const respondentCount =
+            Number(document.getElementById("respondentCount").value);
+
+        const clientEmail =
+            document.getElementById("clientEmail").value.trim();
+
+         
+if (
+    !projectTitle ||
+    !researchObjectives ||
+    !targetAudience ||
+    !targetCountry ||
+    !researchCoverage ||
+    !clientEmail ||
+    respondentCount < 1 ||
+    !Number.isFinite(respondentCount)
+) {
+    alert("Please complete all required fields correctly.");
+    return;
+}
+
+
+        const submitButton =
+            researchProjectForm.querySelector("button[type='submit']");
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting...";
+
+        
+try {
+
+    const projectData = {
+        clientUid: user.uid,
+        projectTitle: projectTitle,
+        researchObjectives: researchObjectives,
+        targetAudience: targetAudience,
+
+        targetLocation: targetLocation,
+        targetCountry: targetCountry,
+        targetRegion: targetRegion,
+        targetCity: targetCity,
+        researchCoverage: researchCoverage,
+        additionalCountries: additionalCountries,
+
+        respondentCount: respondentCount,
+        clientEmail: clientEmail,
+        status: "pending",
+        submittedAt: serverTimestamp()
+    };
+
+    if (editingProjectId) {
+
+        // UPDATE AND RESUBMIT THE EXISTING REJECTED PROJECT
+        await updateDoc(
+            doc(db, "researchProjects", editingProjectId),
+            projectData
+        );
+
+        alert(
+            "Your corrected project has been resubmitted for SurveyMars review."
+        );
+
+    } else {
+
+        // CREATE A NEW RESEARCH PROJECT
+        await addDoc(
+            collection(db, "researchProjects"),
+            projectData
+        );
+
+        alert(
+            "Project submitted successfully! SurveyMars will review your request."
+        );
+
+    }
+
+    researchProjectForm.reset();
+
+    editingProjectId = null;
+
+    document.getElementById("projectForm").style.display = "none";
+
+    document.getElementById("projectFormTitle").textContent =
+        "Submit a Research Project";
+
+    document.getElementById("projectSubmitButton").textContent =
+        "Submit Research Project";
+    
+await loadResearchProjects(user);
+
+        } catch (error) {
+
+            console.error("PROJECT SUBMISSION ERROR:", error);
+
+            alert(
+                "Unable to submit project: " +
+                (error.code || error.message)
+            );
+
+        
+} finally {
+
+    submitButton.disabled = false;
+
+    submitButton.textContent = editingProjectId
+        ? "Resubmit for Review"
+        : "Submit Research Project";
+
+
+        }
+
+    }
+);
+
+
+console.log("SurveyMars Researcher Portal Firebase initialized.");
+
+</script>
+</body>
+</html>
