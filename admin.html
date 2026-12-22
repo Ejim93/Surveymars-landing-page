@@ -560,11 +560,6 @@ await loadPendingCompletions();
 
                     card.className =
                         "dashboard-card";
-                    card.dataset.searchText = [
-    ticket.ticketReference || "",
-    ticket.subject || "",
-    ticket.category || ""
-].join(" ").toLowerCase();
 
 
                     const title =
