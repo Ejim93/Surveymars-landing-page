@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SurveyMars Admin</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        <img src="surveymars-logo.png"
+             alt="SurveyMars - Mentorship & Opportunities">
+    </div>
+
+</header>
+
+<main>
+
+    <section class="dashboard">
+
+        <h1>SurveyMars Admin</h1>
+
+        <p id="adminMessage">
+            Checking administrator access...
+        </p>
+
+        <div id="adminPanel" style="display: none;">
+
+            <!-- CREATE SURVEY -->
+
+            <div class="dashboard-card">
+
+                <h2>📋 Create Survey</h2>
+
+                <form id="surveyForm">
+
+                    <label for="title">
+                        Survey Title
+                    </label>
+
+                    <input
+                        type="text"
+                        id="title"
+                        placeholder="Enter survey title"
+                        required
+                    >
+
+                    <label for="description">
+                        Survey Description
+                    </label>
+
+                    <textarea
+                        id="description"
+                        placeholder="Describe the survey"
+                        rows="5"
+                        required
+                    ></textarea>
+
+                    <label for="surveyLink">
+                        Survey Link
+                    </label>
+
+                    <input
+    type="url"
+    id="surveyLink"
+    placeholder="https://..."
+    value="https://ejim93.github.io/Surveymars-landing-page/consumer-pulse-fashion.html"
+    required
+>
+
+                    <label for="points">
+                        Points
+                    </label>
+
+                    <input
+                        type="number"
+                        id="points"
+                        min="1"
+                        value="10"
+                        required
+                    >
+
+                    <label for="status">
+                        Status
+                    </label>
+
+                    <select id="status" required>
+
+                        <option value="draft">
+                            Draft
+                        </option>
+
+                        <option value="published">
+                            Published
+                        </option>
+
+                    </select>
+
+                    <button type="submit">
+                        Create Survey
+                    </button>
+
+                </form>
+
+                <p id="surveyMessage"></p>
+
+            </div>
+
+
+            <!-- SURVEY LIST -->
+
+            <div class="dashboard-card">
+
+                <h2>📊 Your Surveys</h2>
+
+                <div id="surveyList">
+                    Loading surveys...
+                </div>
+
+            </div>
+            <!-- CONSUMER PULSE RESPONSES -->
+
+<div class="dashboard-card">
+
+    <h2>📈 Consumer Pulse Responses</h2>
+
+    <div id="consumerPulseResponses">
+        Loading Consumer Pulse responses...
+    </div>
+
+</div>
+            <!-- CONSUMER PULSE RESULTS -->
+
+<div class="dashboard-card">
+
+    <h2>📊 Consumer Pulse Results</h2>
+
+    <div id="consumerPulseResults">
+        Results will appear here.
+    </div>
+
+</div>
+
+            <!-- PENDING SURVEY VERIFICATIONS -->
+
+<div class="dashboard-card">
+
+    <h2>🔎 Pending Survey Verifications</h2>
+
+    <div id="pendingCompletions">
+        Loading pending submissions...
+    </div>
+
+</div>
+
+<!-- RESEARCH PROJECT REVIEW -->
+
+<div class="dashboard-card">
+
+    <h2>🔎 Research Project Review</h2>
+
+    <p>
+        Review research requests submitted by business
+        clients and researchers.
+    </p>
+
+    <div id="researchProjectMessage"></div>
+
+    <div id="researchProjectList">
+        Loading research projects...
+    </div>
+
+    <button
+        type="button"
+        id="refreshResearchProjects">
+        Refresh Research Projects
+    </button>
+
+</div>
+
+
+<!-- CLIENT SUPPORT INBOX -->
+
+<div class="dashboard-card">
+
+    <h2>🎧 Client Support Inbox</h2>
+
+    <p>
+        View client support requests, reply to clients,
+        and manage support ticket status.
+    </p>
+
+    <p id="supportAdminMessage">Loading support requests...</p>
+
+<input
+    type="text"
+    id="supportTicketSearch"
+    placeholder="Search by ticket reference, subject, or category..."
+    style="width:100%; padding:12px; margin:12px 0; box-sizing:border-box;"
+>
+<select
+    id="supportTicketStatusFilter"
+    style="width:100%; padding:12px; margin:8px 0; box-sizing:border-box;"
+>
+    <option value="all">All Support Tickets</option>
+    <option value="pending">Pending</option>
+    <option value="in_progress">In Progress</option>
+    <option value="resolved">Resolved</option>
+</select>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:12px; margin:15px 0;">
+
+    <div class="dashboard-card">
+    <h3>Total Tickets</h3>
+    <p id="supportTotalCount" style="font-size:26px; font-weight:bold;">0</p>
+</div>
+    <div class="dashboard-card">
+        <h3>Pending</h3>
+        <p id="supportPendingCount" style="font-size:26px; font-weight:bold; color:#ff9800;">0</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>In Progress</h3>
+        <p id="supportInProgressCount" style="font-size:26px; font-weight:bold; color:#2196f3;">0</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>Resolved</h3>
+        <p id="supportResolvedCount" style="font-size:26px; font-weight:bold; color:#4caf50;">0</p>
+    </div>
+
+</div>
+<div id="adminSupportTickets">
+    Support requests will appear here.
+</div>
+
+    <button
+        type="button"
+        id="refreshSupportTickets"
+    >
+        Refresh Support Requests
+    </button>
+
+</div>
+
+<!-- END CLIENT SUPPORT INBOX -->
+
+            <button id="logoutButton">
+                Log Out
+            </button>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<script type="module">
+
+    import { initializeApp }
+        from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+
+    
+import {
+    getAuth,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    getDocs,
+    getDoc,
+    serverTimestamp,
+    doc,
+    updateDoc,
+    setDoc,
+    deleteDoc,
+    where,
+    query,
+    runTransaction
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+import { jsPDF } from "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm";
+
+    
+    // ==============================
+    // FIREBASE CONFIGURATION
+    // ==============================
+
+    const firebaseConfig = {
+
+        apiKey: "AIzaSyDfY0BVSt_NIqUf3rwgPlRRXLJFLq7-7M8",
+
+        authDomain: "surveymars-11698.firebaseapp.com",
+
+        projectId: "surveymars-11698",
+
+        storageBucket: "surveymars-11698.firebasestorage.app",
+
+        messagingSenderId: "503727549780",
+
+        appId: "1:503727549780:web:326a85d7b1f7eca730acc1"
+
+    };
+
+
+    // ==============================
+    // INITIALIZE FIREBASE
+    // ==============================
+
+    const app = initializeApp(firebaseConfig);
+
+    const auth = getAuth(app);
+
+    const db = getFirestore(app);
+
+
+    // ==============================
+    // ADMIN UID
+    // ==============================
+
+    const ADMIN_UID =
+        "7S1e5aUxynaSDkzDiNNmXYaD1IH3";
+
+
+    // ==============================
+    // PAGE ELEMENTS
+    // ==============================
+
+    const adminMessage =
+        document.getElementById("adminMessage");
+
+    const adminPanel =
+        document.getElementById("adminPanel");
+
+    const surveyForm =
+        document.getElementById("surveyForm");
+
+    const surveyMessage =
+        document.getElementById("surveyMessage");
+
+    const surveyList =
+        document.getElementById("surveyList");
+    const pendingCompletions =
+    document.getElementById("pendingCompletions");
+    // ==============================
+// RESEARCH PROJECT REVIEW
+// ==============================
+
+const researchProjectList =
+    document.getElementById("researchProjectList");
+
+const researchProjectMessage =
+    document.getElementById("researchProjectMessage");
+
+const refreshResearchProjects =
+    document.getElementById("refreshResearchProjects");
+    refreshResearchProjects.addEventListener(
+    "click",
+    loadResearchProjects
+);
+
+    const logoutButton =
+        document.getElementById("logoutButton");
+
+
+    // ==============================
+    // CHECK ADMIN ACCESS
+    // ==============================
+
+  onAuthStateChanged(auth, async (user) => {
+
+    console.log("AUTH CHECK STARTED");
+    console.log("USER:", user);
+
+    if (!user) {
+
+        adminMessage.textContent =
+            "Please log in first.";
+
+        setTimeout(() => {
+            window.location.href = "login.html";
+        }, 2000);
+
+        return;
+    }
+
+    console.log("CURRENT USER UID:", user.uid);
+    console.log("ADMIN UID:", ADMIN_UID);
+
+    if (user.uid !== ADMIN_UID) {
+    adminMessage.textContent =
+        "Access denied. Administrator use only.";
+
+    setTimeout(() => {
+        window.location.href = "dashboard.html";
+    }, 2000);
+
+    return;
+}
+    adminMessage.textContent =
+        "Administrator access granted.";
+
+    adminPanel.style.display = "block";
+
+    await loadSurveys();
+await loadConsumerPulseResponses();
+await loadPendingCompletions();
+await loadResearchProjects();
+await loadClientSupportTickets();
+
+});  
+
+    // ==============================
+    // CREATE SURVEY
+    // ==============================
+
+    surveyForm.addEventListener(
+        "submit",
+        async (event) => {
+
+            event.preventDefault();
+
+
+            const title =
+                document.getElementById("title")
+                    .value.trim();
+
+            const description =
+                document.getElementById("description")
+                    .value.trim();
+
+            const surveyLink =
+                document.getElementById("surveyLink")
+                    .value.trim();
+
+            const points =
+                Number(
+                    document.getElementById("points")
+                        .value
+                );
+
+            const status =
+                document.getElementById("status")
+                    .value;
+
+
+            if (points <= 0) {
+
+                surveyMessage.textContent =
+                    "Points must be greater than zero.";
+
+                return;
+            }
+
+
+            try {
+
+                surveyMessage.textContent =
+                    "Creating survey...";
+
+
+                await addDoc(
+                    collection(db, "surveys"),
+                    {
+
+                        title: title,
+
+                        description: description,
+
+                        surveyLink: surveyLink,
+
+                        points: points,
+
+                        status: status,
+
+                        createdBy:
+                            auth.currentUser.uid,
+
+                        createdAt:
+                            serverTimestamp()
+
+                    }
+                );
+
+
+                surveyMessage.textContent =
+                    "Survey created successfully!";
+
+
+                surveyForm.reset();
+
+
+                document.getElementById("points")
+                    .value = 10;
+
+
+                await loadSurveys();
+await loadConsumerPulseResponses();
+await loadPendingCompletions();
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                surveyMessage.textContent =
+                    "Unable to create survey. Please try again.";
+
+            }
+
+        }
+    );
+
+
+    // ==============================
+    // LOAD SURVEYS
+    // ==============================
+
+    async function loadSurveys() {
+
+        try {
+
+            const snapshot =
+                await getDocs(
+                    collection(db, "surveys")
+                );
+
+
+            if (snapshot.empty) {
+
+                surveyList.innerHTML =
+                    "<p>No surveys created yet.</p>";
+
+                return;
+            }
+
+
+            surveyList.innerHTML = "";
+
+
+            snapshot.forEach(
+                (docSnapshot) => {
+
+                    const survey =
+                        docSnapshot.data();
+
+
+                    const card =
+                        document.createElement("div");
+
+                    card.className =
+                        "dashboard-card";
+                    card.dataset.searchText = [
+    ticket.ticketReference || "",
+    ticket.subject || "",
+    ticket.category || ""
+].join(" ").toLowerCase();
+
+
+                    const title =
+                        document.createElement("h3");
+
+                    title.textContent =
+                        survey.title || "Survey";
+
+
+                    const description =
+                        document.createElement("p");
+
+                    description.textContent =
+                        survey.description || "";
+
+
+                    const points =
+                        document.createElement("p");
+
+                    points.innerHTML =
+                        "<strong>Points:</strong> " +
+                        Number(survey.points || 0);
+
+
+                    const status =
+                        document.createElement("p");
+
+                    status.innerHTML =
+                        "<strong>Status:</strong> " +
+                        escapeHTML(
+                            survey.status || "draft"
+                        );
+
+
+                    const actionButton =
+                        document.createElement("button");
+
+
+                    if (survey.status === "published") {
+
+                        actionButton.textContent =
+                            "Unpublish";
+
+                    } else {
+
+                        actionButton.textContent =
+                            "Publish";
+
+                    }
+
+
+                    actionButton.addEventListener(
+                        "click",
+                        async () => {
+
+                            await changeSurveyStatus(
+                                docSnapshot.id,
+                                survey.status
+                            );
+
+                        }
+                    );
+
+
+                    const deleteButton =
+                        document.createElement("button");
+
+                    deleteButton.textContent =
+                        "Delete";
+
+
+                    deleteButton.addEventListener(
+                        "click",
+                        async () => {
+
+                            await deleteSurvey(
+                                docSnapshot.id
+                            );
+
+                        }
+                    );
+
+
+                    card.appendChild(title);
+
+                    card.appendChild(description);
+
+                    card.appendChild(points);
+
+                    card.appendChild(status);
+
+                    card.appendChild(actionButton);
+
+                    card.appendChild(deleteButton);
+
+
+                    surveyList.appendChild(card);
+
+                }
+            );
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            surveyList.innerHTML =
+                "<p>Unable to load surveys.</p>";
+
+        }
+
+    }
+
+
+    // ==============================
+    // CHANGE SURVEY STATUS
+    // ==============================
+
+    async function changeSurveyStatus(
+        surveyId,
+        currentStatus
+    ) {
+
+        const newStatus =
+            currentStatus === "published"
+                ? "draft"
+                : "published";
+
+
+        try {
+
+            await updateDoc(
+                doc(db, "surveys", surveyId),
+                {
+                    status: newStatus
+                }
+            );
+
+
+            await loadSurveys();
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert(
+                "Unable to change survey status."
+            );
+
+        }
+
+    }
+
+
+    // ==============================
+    // DELETE SURVEY
+    // ==============================
+
+    async function deleteSurvey(
+        surveyId
+    ) {
+
+        const confirmed =
+            confirm(
+                "Are you sure you want to delete this survey?"
+            );
+
+
+        if (!confirmed) {
+
+            return;
+        }
+
+
+        try {
+
+            await deleteDoc(
+                doc(db, "surveys", surveyId)
+            );
+
+
+            await loadSurveys();
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert(
+                "Unable to delete survey."
+            );
+
+        }
+
+    }
+
+
+    // ==============================
+    // ESCAPE HTML
+    // ==============================
+
+    function escapeHTML(text) {
+
+        const div =
+            document.createElement("div");
+
+        div.textContent =
+            text || "";
+
+        return div.innerHTML;
+
+    }
+
+
+    // ==============================
+    // LOG OUT
+    // ==============================
+
+    logoutButton.addEventListener(
+        "click",
+        async () => {
+
+            try {
+
+                await signOut(auth);
+
+                window.location.href =
+                    "login.html";
+
+            } catch (error) {
+
+                console.error(error);
+
+            }
+
+        }
+    );
+// ==========================================
+// LOAD PENDING SURVEY COMPLETIONS
+// ==========================================
+
+async function loadPendingCompletions() {
+
+    try {
+
+        const completionsQuery =
+            query(
+                collection(db, "surveyCompletions"),
+                where("status", "==", "pending")
+            );
+
+        const snapshot =
+            await getDocs(completionsQuery);
+
+
+        if (snapshot.empty) {
+
+            pendingCompletions.innerHTML =
+                "<p>No pending survey submissions.</p>";
+
+            return;
+
+        }
+
+
+        pendingCompletions.innerHTML = "";
+
+
+        snapshot.forEach(
+            (completionSnapshot) => {
+
+                const completion =
+                    completionSnapshot.data();
+
+
+                const card =
+                    document.createElement("div");
+
+                card.className =
+                    "dashboard-card";
+
+
+                const user =
+                    document.createElement("p");
+
+                user.innerHTML =
+                    "<strong>User:</strong> " +
+                    escapeHTML(
+                        completion.userId || "Unknown"
+                    );
+
+
+                const survey =
+                    document.createElement("p");
+
+                survey.innerHTML =
+                    "<strong>Survey ID:</strong> " +
+                    escapeHTML(
+                        completion.surveyId || "Unknown"
+                    );
+
+
+                const status =
+                    document.createElement("p");
+
+                status.innerHTML =
+                    "<strong>Status:</strong> Pending verification";
+
+
+                const points =
+                    document.createElement("p");
+
+                points.innerHTML =
+                    "<strong>Points:</strong> 0";
+
+
+                const verifyButton =
+                    document.createElement("button");
+
+                verifyButton.textContent =
+                    "Verify Completion";
+
+
+                verifyButton.addEventListener(
+                    "click",
+                    async () => {
+
+                        try {
+
+                            await runTransaction(db, async (transaction) => {
+
+    const completionRef =
+        doc(
+            db,
+            "surveyCompletions",
+            completionSnapshot.id
+        );
+
+    const completionSnap =
+        await transaction.get(completionRef);
+
+    if (!completionSnap.exists()) {
+        throw new Error(
+            "Completion record no longer exists."
+        );
+    }
+
+    const completionData =
+        completionSnap.data();
+
+    if (completionData.status !== "pending") {
+        throw new Error(
+            "This completion has already been processed."
+        );
+    }
+
+    const surveyRef =
+        doc(
+            db,
+            "surveys",
+            completionData.surveyId
+        );
+
+    const userRef =
+        doc(
+            db,
+            "users",
+            completionData.userId
+        );
+
+    const surveySnap =
+        await transaction.get(surveyRef);
+
+    const userSnap =
+        await transaction.get(userRef);
+
+    if (!surveySnap.exists()) {
+        throw new Error(
+            "Survey no longer exists."
+        );
+    }
+
+    if (!userSnap.exists()) {
+        throw new Error(
+            "User profile not found."
+        );
+    }
+
+    const rewardPoints =
+        Number(
+            surveySnap.data().points || 0
+        );
+
+    if (rewardPoints <= 0) {
+        throw new Error(
+            "Survey reward is invalid."
+        );
+    }
+
+    const currentPoints =
+        Number(
+            userSnap.data().points || 0
+        );
+
+    const newPoints =
+        currentPoints + rewardPoints;
+
+    transaction.update(
+        completionRef,
+        {
+            status: "completed",
+            verified: true,
+            points: rewardPoints,
+            verifiedAt: serverTimestamp()
+        }
+    );
+
+    transaction.update(
+        userRef,
+        {
+            points: newPoints
+        }
+    );
+});
+
+
+                            alert(
+                                "Survey completion verified."
+                            );
+
+
+                            await loadPendingCompletions();
+
+
+                        
+                        } catch (error) {
+
+                            console.error(
+                                "VERIFICATION ERROR:",
+                                error
+                            );
+
+                            alert(
+                                "Unable to verify completion: " +
+                                (error.code || error.message)
+                            );
+
+                        }
+                    }
+                );
+
+
+
+                card.appendChild(user);
+                card.appendChild(survey);
+                card.appendChild(status);
+                card.appendChild(points);
+                card.appendChild(verifyButton);
+
+
+                pendingCompletions.appendChild(card);
+
+            }
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "PENDING COMPLETIONS ERROR:",
+            error
+        );
+
+        pendingCompletions.innerHTML =
+            "<p>Unable to load pending submissions.</p>";
+
+    }
+
+}
+    // ==========================================
+// LOAD CONSUMER PULSE RESPONSES
+// ==========================================
+
+
+async function loadConsumerPulseResponses() {
+
+    const responsesBox =
+        document.getElementById("consumerPulseResponses");
+
+    const resultsBox =
+        document.getElementById("consumerPulseResults");
+
+    const questionCounts = {};
+
+    for (let i = 1; i <= 9; i++) {
+        questionCounts["question" + i] = {};
+    }
+
+    try {
+
+        const snapshot = await getDocs(
+            collection(db, "consumerPulseResponses")
+        );
+
+        if (snapshot.empty) {
+
+            responsesBox.innerHTML =
+                "<p>No Consumer Pulse responses yet.</p>";
+
+            resultsBox.innerHTML =
+                "<p>No results yet.</p>";
+
+            return;
+        }
+
+        responsesBox.innerHTML = "";
+
+        const feedbackHeading =
+            document.createElement("h3");
+
+        feedbackHeading.textContent =
+            "Respondent Details and Answers";
+
+        responsesBox.appendChild(feedbackHeading);
+
+        const feedbackBox =
+            document.createElement("div");
+
+        const feedbackTitle =
+            document.createElement("h3");
+
+        feedbackTitle.textContent =
+            "Question 10: Product Improvement Suggestions";
+
+        feedbackBox.appendChild(feedbackTitle);
+
+        let responseNumber = 0;
+
+        snapshot.forEach((responseSnapshot) => {
+
+            const response = responseSnapshot.data();
+
+            const answers = response.answers || {};
+
+            responseNumber++;
+
+            const card = document.createElement("div");
+
+            card.className = "dashboard-card";
+
+            const user = document.createElement("p");
+
+            user.textContent =
+                "User ID: " + (response.userId || "Unknown");
+
+            const survey = document.createElement("p");
+
+            survey.textContent =
+                "Survey: " + (response.surveyId || "Unknown");
+
+            card.appendChild(user);
+            card.appendChild(survey);
+
+            for (let i = 1; i <= 9; i++) {
+
+                const answerValue =
+                    answers["question" + i] || "No answer";
+
+                questionCounts["question" + i][answerValue] =
+                    (questionCounts["question" + i][answerValue] || 0) + 1;
+
+                const answer = document.createElement("p");
+
+                answer.textContent =
+                    "Question " + i + ": " + answerValue;
+
+                card.appendChild(answer);
+            }
+
+            const writtenAnswer =
+                answers.question10 || "No written suggestion";
+
+            const answer10 = document.createElement("p");
+
+            answer10.textContent =
+                "Question 10: " + writtenAnswer;
+
+            card.appendChild(answer10);
+
+            const feedback = document.createElement("p");
+
+            feedback.textContent =
+                responseNumber + ". " + writtenAnswer;
+
+            feedbackBox.appendChild(feedback);
+
+            responsesBox.appendChild(card);
+
+        });
+
+        resultsBox.innerHTML = "";
+
+        const totalHeading = document.createElement("h3");
+
+        totalHeading.textContent =
+            "Consumer Pulse Research Results";
+
+        resultsBox.appendChild(totalHeading);
+
+        const total = document.createElement("p");
+
+        total.textContent =
+            "Total respondents: " + snapshot.size;
+
+        resultsBox.appendChild(total);
+
+        for (let i = 1; i <= 9; i++) {
+
+            const questionHeading =
+                document.createElement("h3");
+
+            questionHeading.textContent =
+                "Question " + i + " Results";
+
+            resultsBox.appendChild(questionHeading);
+
+            const counts =
+                questionCounts["question" + i];
+
+            
+Object.entries(counts).forEach(
+    ([answer, count]) => {
+
+        const percentage =
+            ((count / snapshot.size) * 100).toFixed(1);
+
+        const result =
+            document.createElement("div");
+
+        result.className = "survey-result-item";
+
+        const label =
+            document.createElement("p");
+
+        label.textContent =
+            answer + ": " + count +
+            " respondents (" + percentage + "%)";
+
+        const progressTrack =
+            document.createElement("div");
+
+        progressTrack.style.width = "100%";
+        progressTrack.style.height = "12px";
+        progressTrack.style.backgroundColor = "#e5e7eb";
+        progressTrack.style.borderRadius = "8px";
+        progressTrack.style.overflow = "hidden";
+
+        const progressBar =
+            document.createElement("div");
+
+        progressBar.style.width = percentage + "%";
+        progressBar.style.height = "100%";
+        progressBar.style.backgroundColor = "#16a34a";
+        progressBar.style.borderRadius = "8px";
+
+        progressTrack.appendChild(progressBar);
+
+        result.appendChild(label);
+        result.appendChild(progressTrack);
+
+        resultsBox.appendChild(result);
+
+    }
+);
+
+        }
+
+        resultsBox.appendChild(feedbackBox);
+
+// PDF RESEARCH REPORT BUTTON
+const pdfButton = document.createElement("button");
+
+pdfButton.textContent = "Download PDF Research Report";
+pdfButton.type = "button";
+
+pdfButton.style.padding = "12px 18px";
+pdfButton.style.marginTop = "20px";
+pdfButton.style.backgroundColor = "#16a34a";
+pdfButton.style.color = "#ffffff";
+pdfButton.style.border = "none";
+pdfButton.style.borderRadius = "6px";
+pdfButton.style.cursor = "pointer";
+
+pdfButton.addEventListener("click", () => {
+
+    const pdf = new jsPDF();
+
+    let y = 20;
+
+    const pageHeight =
+        pdf.internal.pageSize.getHeight();
+
+    function checkPageSpace(requiredSpace = 15) {
+        if (y + requiredSpace > pageHeight - 15) {
+            pdf.addPage();
+            y = 20;
+        }
+    }
+
+    function addParagraph(text, fontSize = 10) {
+        pdf.setFontSize(fontSize);
+
+        const lines = pdf.splitTextToSize(
+            String(text),
+            175
+        );
+
+        checkPageSpace(lines.length * 6);
+
+        pdf.text(lines, 15, y);
+
+        y += lines.length * 6 + 3;
+    }
+
+    // REPORT TITLE
+    pdf.setFontSize(18);
+    pdf.text("CONSUMER PULSE RESEARCH REPORT", 15, y);
+    y += 12;
+
+    addParagraph(
+        "Survey: SurveyMars Consumer Pulse - Fashion Test",
+        11
+    );
+
+    addParagraph(
+        "Total respondents: " + snapshot.size,
+        11
+    );
+
+    addParagraph(
+        "Report generated: " + new Date().toLocaleString(),
+        10
+    );
+
+    y += 5;
+
+    // QUESTIONS 1 TO 9
+    for (let i = 1; i <= 9; i++) {
+
+        checkPageSpace(25);
+
+        pdf.setFontSize(13);
+        pdf.text("Question " + i + " Results", 15, y);
+        y += 9;
+
+        const counts =
+            questionCounts["question" + i];
+
+        Object.entries(counts).forEach(
+            ([answer, count]) => {
+
+                const percentage =
+                    (count / snapshot.size) * 100;
+
+                addParagraph(
+                    answer + ": " + count +
+                    " respondents (" +
+                    percentage.toFixed(1) + "%)"
+                );
+
+                // PROGRESS BAR
+                checkPageSpace(10);
+
+                const barWidth = 175;
+                const filledWidth =
+                    barWidth * percentage / 100;
+
+                pdf.setFillColor(229, 231, 235);
+                pdf.rect(15, y - 3, barWidth, 4, "F");
+
+                pdf.setFillColor(22, 163, 74);
+                pdf.rect(15, y - 3, filledWidth, 4, "F");
+
+                y += 7;
+            }
+        );
+
+        y += 5;
+    }
+
+    // QUESTION 10: WRITTEN FEEDBACK
+    checkPageSpace(20);
+
+    pdf.setFontSize(14);
+    pdf.text(
+        "Question 10: Product Improvement Suggestions",
+        15,
+        y
+    );
+
+    y += 10;
+
+    let feedbackNumber = 0;
+
+    snapshot.forEach((responseSnapshot) => {
+
+        const response = responseSnapshot.data();
+        const suggestion =
+            response.answers?.question10 ||
+            "No written suggestion";
+
+        feedbackNumber++;
+
+        addParagraph(
+            feedbackNumber + ". " + suggestion,
+            10
+        );
+    });
+
+    // SAVE PDF
+    pdf.save("SurveyMars-Consumer-Pulse-Research-Report.pdf");
+
+});
+
+resultsBox.appendChild(pdfButton);
+
+    } catch (error) {
+
+        console.error(
+            "CONSUMER PULSE RESPONSES ERROR:",
+            error
+        );
+
+        responsesBox.innerHTML =
+            "<p>Unable to load Consumer Pulse responses.</p>";
+
+        resultsBox.innerHTML =
+            "<p>Unable to load results.</p>";
+
+    }
+
+}
+
+    
+function addResearchProjectDetail(card, label, value) {
+    const paragraph = document.createElement("p");
+    const strong = document.createElement("strong");
+
+    strong.textContent = label + ": ";
+    paragraph.appendChild(strong);
+
+    let displayValue = "Not provided";
+
+    if (Array.isArray(value)) {
+        displayValue = value.length
+            ? value.join(", ")
+            : "Not provided";
+    } else if (
+        value !== undefined &&
+        value !== null &&
+        value !== ""
+    ) {
+        displayValue = String(value);
+    }
+
+    paragraph.appendChild(
+        document.createTextNode(displayValue)
+    );
+
+    card.appendChild(paragraph);
+}
+
+async function loadResearchProjects() {
+    try {
+        researchProjectMessage.textContent =
+            "Loading research projects...";
+
+        researchProjectList.textContent = "";
+
+        const snapshot = await getDocs(
+            collection(db, "researchProjects")
+        );
+
+        if (snapshot.empty) {
+            researchProjectList.textContent =
+                "No research projects submitted yet.";
+
+            researchProjectMessage.textContent = "";
+            return;
+        }
+
+        let pendingCount = 0;
+
+        snapshot.forEach(async (projectSnapshot) => {
+            const project = projectSnapshot.data();
+
+            const card = document.createElement("div");
+            card.className = "dashboard-card";
+
+            const title = document.createElement("h3");
+            title.textContent =
+                project.projectTitle || "Untitled project";
+
+            card.appendChild(title);
+
+            addResearchProjectDetail(
+                card, "Status", project.status
+            );
+
+            addResearchProjectDetail(
+                card, "Client ID", project.clientUid
+            );
+
+            addResearchProjectDetail(
+                card, "Client Email", project.clientEmail
+            );
+
+            addResearchProjectDetail(
+                card, "Country", project.targetCountry
+            );
+
+            addResearchProjectDetail(
+                card, "Region / State", project.targetRegion
+            );
+
+            addResearchProjectDetail(
+                card, "City", project.targetCity
+            );
+
+            addResearchProjectDetail(
+                card, "Research Coverage", project.researchCoverage
+            );
+
+            addResearchProjectDetail(
+                card, "Additional Countries",
+                project.additionalCountries
+            );
+
+            addResearchProjectDetail(
+                card, "Target Location", project.targetLocation
+            );
+
+            addResearchProjectDetail(
+                card, "Target Audience", project.targetAudience
+            );
+
+            addResearchProjectDetail(
+                card, "Respondents Requested",
+                project.respondentCount
+            );
+
+            addResearchProjectDetail(
+                card, "Research Objectives",
+                project.researchObjectives
+            );
+            
+            // ADMINISTRATOR FEEDBACK
+            const feedbackLabel = document.createElement("label");
+            feedbackLabel.textContent = "Message to Client:";
+
+            const feedbackInput = document.createElement("textarea");
+            feedbackInput.value = project.adminFeedback || "";
+            feedbackInput.placeholder =
+                "Enter feedback or instructions for the client...";
+            feedbackInput.rows = 3;
+            feedbackInput.style.display = "block";
+            feedbackInput.style.width = "100%";
+            feedbackInput.style.boxSizing = "border-box";
+            feedbackInput.style.marginTop = "8px";
+            feedbackInput.style.marginBottom = "10px";
+
+            const saveFeedbackButton = document.createElement("button");
+            saveFeedbackButton.type = "button";
+            saveFeedbackButton.textContent = "Save Feedback";
+
+            saveFeedbackButton.addEventListener("click", async () => {
+                const feedback = feedbackInput.value.trim();
+
+                saveFeedbackButton.disabled = true;
+                researchProjectMessage.textContent =
+                    "Saving administrator feedback...";
+                saveFeedbackButton.textContent = "Saving...";
+
+                try {
+                    await updateDoc(
+                        doc(db, "researchProjects", projectSnapshot.id),
+                        {
+                            adminFeedback: feedback,
+                            feedbackUpdatedAt: serverTimestamp()
+                        }
+                    );
+
+                    researchProjectMessage.textContent =
+                        "Administrator feedback saved successfully.";
+                    saveFeedbackButton.textContent = "Feedback Saved!";
+
+                } catch (error) {
+                    console.error("SAVE FEEDBACK ERROR:", error);
+
+                    researchProjectMessage.textContent =
+                        "Could not save feedback: " +
+                        (error.code || error.message);
+                    saveFeedbackButton.textContent = "Save Failed - Retry";
+
+                } finally {
+                    saveFeedbackButton.disabled = false;
+                }
+            });
+
+            card.appendChild(feedbackLabel);
+            card.appendChild(feedbackInput);
+            card.appendChild(saveFeedbackButton);
+            
+            // RESEARCH RESULTS PUBLISHING
+            const resultsHeading = document.createElement("h3");
+            resultsHeading.textContent = "📈 Research Results";
+
+            const resultsSummary = document.createElement("textarea");
+            resultsSummary.placeholder =
+                "Enter the research findings summary...";
+            resultsSummary.rows = 4;
+            resultsSummary.style.width = "100%";
+            resultsSummary.style.boxSizing = "border-box";
+
+            const resultsCount = document.createElement("input");
+            resultsCount.type = "number";
+            resultsCount.min = "0";
+            resultsCount.placeholder = "Number of responses";
+            resultsCount.style.width = "100%";
+            resultsCount.style.boxSizing = "border-box";
+
+            const reportUrl = document.createElement("input");
+            reportUrl.type = "url";
+            reportUrl.placeholder =
+                "Optional report URL (https://...)";
+            reportUrl.style.width = "100%";
+            reportUrl.style.boxSizing = "border-box";
+
+            const resultsStatus = document.createElement("p");
+            resultsStatus.textContent = "Loading saved results...";
+
+            const saveDraftButton = document.createElement("button");
+            saveDraftButton.type = "button";
+            saveDraftButton.textContent = "Save Results Draft";
+
+            const publishResultsButton = document.createElement("button");
+            publishResultsButton.type = "button";
+            publishResultsButton.textContent = "Publish Results";
+
+            try {
+                const savedResultsSnapshot = await getDoc(
+                    doc(db, "researchResults", projectSnapshot.id)
+                );
+
+                if (savedResultsSnapshot.exists()) {
+                    const savedResults = savedResultsSnapshot.data();
+
+                    resultsSummary.value =
+                        savedResults.researchResultsSummary || "";
+
+                    resultsCount.value =
+                        savedResults.researchResponseCount ?? "";
+
+                    reportUrl.value =
+                        savedResults.researchReportUrl || "";
+
+                    resultsStatus.textContent =
+                        savedResults.resultsPublished === true
+                            ? "Results are published."
+                            : "Results are saved as a draft.";
+                } else {
+                    resultsStatus.textContent =
+                        "No results saved yet.";
+                }
+            } catch (error) {
+                console.error("LOAD RESEARCH RESULTS ERROR:", error);
+                resultsStatus.textContent =
+                    "Unable to load saved results.";
+            }
+
+            async function handleSaveResults(publish) {
+                const summary = resultsSummary.value.trim();
+                const countText = resultsCount.value.trim();
+                const url = reportUrl.value.trim();
+                const count = Number(countText);
+
+                if (!summary) {
+                    alert("Please enter a research findings summary.");
+                    return;
+                }
+
+                if (
+                    countText === "" ||
+                    !Number.isInteger(count) ||
+                    count < 0
+                ) {
+                    alert("Please enter a valid response count (zero or more).");
+                    return;
+                }
+
+                if (
+                    url &&
+                    (!/^https:\/\//i.test(url))
+                ) {
+                    alert("Please enter a valid HTTPS report URL.");
+                    return;
+                }
+
+                if (!project.clientUid) {
+                    alert("This project has no client UID. Results cannot be saved.");
+                    return;
+                }
+
+                const confirmed = publish
+                    ? confirm("Publish these results for this client now?")
+                    : true;
+
+                if (!confirmed) return;
+
+                saveDraftButton.disabled = true;
+                publishResultsButton.disabled = true;
+                resultsStatus.textContent =
+                    publish ? "Publishing results..." : "Saving draft...";
+
+                try {
+                    await saveResearchResults(
+                        projectSnapshot.id,
+                        project.clientUid,
+                        summary,
+                        count,
+                        url,
+                        publish
+                    );
+
+                    resultsStatus.textContent = publish
+                        ? "Results published successfully."
+                        : "Results draft saved successfully.";
+                } catch (error) {
+                    console.error("SAVE RESEARCH RESULTS ERROR:", error);
+                    resultsStatus.textContent =
+                        "Could not save results: " +
+                        (error.code || error.message);
+                } finally {
+                    saveDraftButton.disabled = false;
+                    publishResultsButton.disabled = false;
+                }
+            }
+
+            saveDraftButton.addEventListener("click", () => {
+                handleSaveResults(false);
+            });
+
+            publishResultsButton.addEventListener("click", () => {
+                handleSaveResults(true);
+            });
+
+            card.appendChild(resultsHeading);
+            card.appendChild(resultsSummary);
+            card.appendChild(resultsCount);
+            card.appendChild(reportUrl);
+            card.appendChild(resultsStatus);
+            card.appendChild(saveDraftButton);
+            card.appendChild(publishResultsButton);
+
+
+
+            
+if (project.status === "pending") {
+    pendingCount++;
+
+    const buttonContainer = document.createElement("div");
+
+    buttonContainer.style.display = "flex";
+    buttonContainer.style.gap = "10px";
+    buttonContainer.style.flexWrap = "wrap";
+    buttonContainer.style.marginTop = "15px";
+
+    const approveButton = document.createElement("button");
+    approveButton.type = "button";
+    approveButton.textContent = "Approve Project";
+    approveButton.style.backgroundColor = "#2e7d32";
+    approveButton.style.color = "#ffffff";
+
+    approveButton.addEventListener("click", async () => {
+        approveButton.disabled = true;
+
+        try {
+            await updateResearchProjectStatus(
+                projectSnapshot.id,
+                "approved"
+            );
+        } finally {
+            approveButton.disabled = false;
+        }
+    });
+
+    const rejectButton = document.createElement("button");
+    rejectButton.type = "button";
+    rejectButton.textContent = "Reject Project";
+    rejectButton.style.backgroundColor = "#c62828";
+    rejectButton.style.color = "#ffffff";
+
+    rejectButton.addEventListener("click", async () => {
+        rejectButton.disabled = true;
+
+        try {
+            await updateResearchProjectStatus(
+                projectSnapshot.id,
+                "rejected"
+            );
+        } finally {
+            rejectButton.disabled = false;
+        }
+    });
+
+    buttonContainer.appendChild(approveButton);
+    buttonContainer.appendChild(rejectButton);
+
+    card.appendChild(buttonContainer);
+}
+
+
+            // PROJECT LIFECYCLE CONTROLS
+
+            if (
+                project.status === "approved" ||
+                project.status === "active" ||
+                project.status === "in_progress"
+            ) {
+                const lifecycleButton =
+                    document.createElement("button");
+
+                lifecycleButton.type = "button";
+
+                if (project.status === "approved") {
+                    lifecycleButton.textContent =
+                        "Start Project";
+                } else {
+                    lifecycleButton.textContent =
+                        "Mark Completed";
+                }
+
+                lifecycleButton.style.marginTop = "10px";
+
+                lifecycleButton.addEventListener(
+                    "click",
+                    async () => {
+                        const nextStatus =
+                            project.status === "approved"
+                                ? "active"
+                                : "completed";
+
+                        lifecycleButton.disabled = true;
+
+                        try {
+                            await updateResearchProjectStatus(
+                                projectSnapshot.id,
+                                nextStatus
+                            );
+                        } finally {
+                            lifecycleButton.disabled = false;
+                        }
+                    }
+                );
+
+                card.appendChild(lifecycleButton);
+            }
+
+            researchProjectList.appendChild(card);
+        });
+
+        researchProjectMessage.textContent =
+            pendingCount +
+            " pending project(s) awaiting review.";
+
+    } catch (error) {
+        console.error(
+            "RESEARCH PROJECTS ERROR:", error
+        );
+
+        researchProjectMessage.textContent =
+            "Unable to load projects. Error: " +
+            (error.code || error.message);
+
+        researchProjectList.textContent = "";
+    }
+}
+
+
+async function updateResearchProjectStatus(projectId, newStatus) {
+    const allowedStatuses = [
+        "approved",
+        "rejected",
+        "active",
+        "completed"
+    ];
+
+    if (!allowedStatuses.includes(newStatus)) {
+        researchProjectMessage.textContent =
+            "Invalid project status.";
+        return;
+    }
+
+    const actionMessages = {
+        approved: "approve this research project",
+        rejected: "reject this research project",
+        active: "start this research project",
+        completed: "mark this research project as completed"
+    };
+
+    const confirmed = confirm(
+        "Are you sure you want to " +
+        actionMessages[newStatus] + "?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        researchProjectMessage.textContent =
+            "Updating project status...";
+
+        await updateDoc(
+            doc(db, "researchProjects", projectId),
+            {
+                status: newStatus
+            }
+        );
+
+        researchProjectMessage.textContent =
+            "Project status updated successfully.";
+
+        await loadResearchProjects();
+
+    } catch (error) {
+        console.error(
+            "UPDATE RESEARCH PROJECT ERROR:",
+            error
+        );
+
+        researchProjectMessage.textContent =
+            "Could not update project: " +
+            (error.code || error.message);
+    }
+}
+
+async function saveResearchResults(
+    projectId,
+    clientUid,
+    summary,
+    responseCount,
+    reportUrl,
+    publish
+) {
+    const resultsRef = doc(
+        db,
+        "researchResults",
+        projectId
+    );
+
+    await setDoc(
+        resultsRef,
+        {
+            projectId: projectId,
+            clientUid: clientUid,
+            researchResultsSummary: summary,
+            researchResponseCount: responseCount,
+            researchReportUrl: reportUrl,
+            resultsPublished: publish,
+            resultsPublishedAt: publish
+                ? serverTimestamp()
+                : null,
+            updatedAt: serverTimestamp()
+        },
+        { merge: true }
+    );
+}
+
+// ==========================================
+// ADMINISTRATOR CLIENT SUPPORT INBOX
+// ==========================================
+
+async function loadClientSupportTickets() {
+
+    const ticketsBox =
+        document.getElementById("adminSupportTickets");
+
+    const messageBox =
+        document.getElementById("supportAdminMessage");
+
+    ticketsBox.textContent = "Loading support requests...";
+
+    try {
+
+        const ticketsQuery = query(
+            collection(db, "clientSupportTickets")
+        );
+
+        const snapshot = await getDocs(ticketsQuery);
+
+        ticketsBox.replaceChildren();
+        // Count support tickets by status
+let pendingCount = 0;
+let inProgressCount = 0;
+let resolvedCount = 0;
+
+snapshot.docs.forEach((ticketDoc) => {
+
+    const ticket = ticketDoc.data();
+    const status = (ticket.status || "pending").toLowerCase();
+
+    if (status === "pending") {
+        pendingCount++;
+    } else if (status === "in_progress") {
+        inProgressCount++;
+    } else if (status === "resolved") {
+        resolvedCount++;
+    }
+
+});
+
+// Update the Support Summary
+document.getElementById("supportTotalCount").textContent =
+    snapshot.size;
+document.getElementById("supportPendingCount").textContent =
+    pendingCount;
+
+document.getElementById("supportInProgressCount").textContent =
+    inProgressCount;
+
+document.getElementById("supportResolvedCount").textContent =
+    resolvedCount;
+
+        if (snapshot.empty) {
+
+            ticketsBox.textContent =
+                "There are no client support requests yet.";
+
+            messageBox.textContent = "0 support requests.";
+
+            return;
+        }
+
+        const tickets = snapshot.docs.slice();
+
+        tickets.sort((a, b) => {
+
+            const dateA =
+                a.data().createdAt?.toMillis?.() || 0;
+
+            const dateB =
+                b.data().createdAt?.toMillis?.() || 0;
+
+            return dateB - dateA;
+        });
+
+        messageBox.textContent =
+            snapshot.size + " support request(s) found.";
+
+        tickets.forEach((ticketDoc) => {
+
+            const ticket = ticketDoc.data();
+
+            const card = document.createElement("div");
+
+            card.className = "dashboard-card";
+            card.dataset.searchText = [
+    ticket.ticketReference || "",
+    ticket.subject || "",
+    ticket.category || ""
+].join(" ").toLowerCase();
+            card.dataset.ticketStatus =
+    (ticket.status || "pending").toLowerCase();
+
+            const subject = document.createElement("h3");
+
+            subject.textContent =
+                ticket.subject || "Support Request";
+            const reference = document.createElement("p");
+
+reference.textContent =
+    "Ticket Reference: " +
+    (ticket.ticketReference || "Not available");
+
+reference.style.fontWeight = "bold";
+
+            const client = document.createElement("p");
+
+            client.textContent =
+                "Client UID: " + (ticket.clientUid || "Unknown");
+
+            const category = document.createElement("p");
+
+            category.textContent =
+                "Category: " + (ticket.category || "Other");
+
+            const message = document.createElement("p");
+
+            message.textContent =
+                "Client Message: " + (ticket.message || "");
+
+            message.style.whiteSpace = "pre-wrap";
+
+             const status = document.createElement("p");
+
+const ticketStatus = (ticket.status || "pending").toLowerCase();
+
+status.textContent =
+    "Current Status: " +
+    ticketStatus.replace(/_/g, " ").toUpperCase();
+
+status.style.fontWeight = "bold";
+status.style.padding = "8px";
+status.style.borderRadius = "6px";
+status.style.display = "inline-block";
+
+if (ticketStatus === "pending") {
+    status.style.color = "#b45309";
+    status.style.backgroundColor = "#fff3cd";
+} else if (ticketStatus === "in_progress") {
+    status.style.color = "#1d4ed8";
+    status.style.backgroundColor = "#dbeafe";
+} else if (ticketStatus === "resolved") {
+    status.style.color = "#15803d";
+    status.style.backgroundColor = "#dcfce7";
+}
+
+            card.appendChild(subject);
+            card.appendChild(reference);
+            card.appendChild(client);
+            card.appendChild(category);
+            card.appendChild(message);
+
+            if (ticket.createdAt?.toDate) {
+
+                const date = document.createElement("p");
+
+                date.textContent =
+                    "Submitted: " +
+                    ticket.createdAt.toDate().toLocaleString();
+
+                card.appendChild(date);
+            }
+
+            card.appendChild(status);
+
+            // ADMINISTRATOR REPLY
+
+            const replyLabel = document.createElement("label");
+
+            replyLabel.textContent =
+                "Reply to Client:";
+
+            replyLabel.style.display = "block";
+            replyLabel.style.marginTop = "15px";
+
+            const replyInput = document.createElement("textarea");
+
+            replyInput.rows = 4;
+            replyInput.maxLength = 5000;
+            replyInput.placeholder =
+                "Write your response to the client...";
+
+            replyInput.value = ticket.adminReply || "";
+
+            replyInput.style.width = "100%";
+            replyInput.style.boxSizing = "border-box";
+            replyInput.style.marginTop = "8px";
+            replyInput.style.padding = "10px";
+
+            card.appendChild(replyLabel);
+            card.appendChild(replyInput);
+
+            // TICKET STATUS
+
+            const statusLabel = document.createElement("label");
+
+            statusLabel.textContent =
+                "Update Ticket Status:";
+
+            statusLabel.style.display = "block";
+            statusLabel.style.marginTop = "15px";
+
+            const statusSelect = document.createElement("select");
+
+            statusSelect.style.display = "block";
+            statusSelect.style.width = "100%";
+            statusSelect.style.padding = "10px";
+            statusSelect.style.marginTop = "8px";
+
+            const statusOptions = [
+                { value: "pending", label: "Pending" },
+                { value: "in_progress", label: "In Progress" },
+                { value: "resolved", label: "Resolved" }
+            ];
+
+            statusOptions.forEach((optionData) => {
+
+                const option = document.createElement("option");
+
+                option.value = optionData.value;
+                option.textContent = optionData.label;
+
+                statusSelect.appendChild(option);
+            });
+
+            const currentStatus =
+                statusOptions.some(
+                    option => option.value === ticket.status
+                )
+                    ? ticket.status
+                    : "pending";
+
+            statusSelect.value = currentStatus;
+
+            card.appendChild(statusLabel);
+            card.appendChild(statusSelect);
+
+            // SAVE REPLY AND STATUS
+
+            const saveButton = document.createElement("button");
+
+            saveButton.type = "button";
+            saveButton.textContent = "Save Reply & Status";
+
+            saveButton.style.marginTop = "15px";
+
+            saveButton.addEventListener("click", async () => {
+
+                const reply = replyInput.value.trim();
+
+                const newStatus = statusSelect.value;
+
+                if (reply.length > 5000) {
+                    alert("The reply must not exceed 5000 characters.");
+                    return;
+                }
+
+                const updateData = {
+                    status: newStatus
+                };
+
+                if (reply) {
+
+                    updateData.adminReply = reply;
+
+                    updateData.adminReplyUpdatedAt =
+                        serverTimestamp();
+                }
+
+                saveButton.disabled = true;
+
+                saveButton.textContent = "Saving...";
+
+                try {
+
+                    await updateDoc(
+                        doc(db, "clientSupportTickets", ticketDoc.id),
+                        updateData
+                    );
+
+                    alert(
+                        "Support ticket updated successfully."
+                    );
+
+                    await loadClientSupportTickets();
+
+                } catch (error) {
+
+                    console.error(
+                        "ADMIN SUPPORT UPDATE ERROR:",
+                        error
+                    );
+
+                    alert(
+                        "Unable to update support ticket: " +
+                        (error.code || error.message)
+                    );
+
+                    saveButton.disabled = false;
+
+                    saveButton.textContent =
+                        "Save Reply & Status";
+                }
+
+            });
+
+            card.appendChild(saveButton);
+
+            ticketsBox.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "ADMIN SUPPORT INBOX ERROR:",
+            error
+        );
+
+        messageBox.textContent =
+            "Unable to load support requests: " +
+            (error.code || error.message);
+
+        ticketsBox.textContent =
+            "Please refresh and try again.";
+
+    }
+
+}
+
+
+// REFRESH SUPPORT REQUESTS
+   function filterSupportTickets() {
+
+    const searchTerm = document
+        .getElementById("supportTicketSearch")
+        .value.trim().toLowerCase();
+
+    const selectedStatus = document
+        .getElementById("supportTicketStatusFilter")
+        .value;
+
+    const ticketCards = document.querySelectorAll(
+        "#adminSupportTickets .dashboard-card"
+    );
+
+    ticketCards.forEach((card) => {
+
+        const searchableText =
+            card.dataset.searchText || "";
+
+        const ticketStatus =
+            card.dataset.ticketStatus || "";
+
+        const matchesSearch =
+            searchableText.includes(searchTerm);
+
+        const matchesStatus =
+            selectedStatus === "all" ||
+            ticketStatus === selectedStatus;
+
+        card.style.display =
+            matchesSearch && matchesStatus ? "" : "none";
+
+    });
+}
+
+document
+    .getElementById("supportTicketSearch")
+    .addEventListener("input", filterSupportTickets);
+
+document
+    .getElementById("supportTicketStatusFilter")
+    .addEventListener("change", filterSupportTickets);
+
+document
+    .getElementById("refreshSupportTickets")
+    .addEventListener("click", loadClientSupportTickets);
+
+</script>
+
+</body>
+
+</html>
