@@ -945,6 +945,28 @@ onAuthStateChanged(auth, (user) => {
 });
 
 const db = getFirestore(app);
+        window.testClientPrivacy = async function () {
+    try {
+        const testRef = doc(
+            db,
+            "researchResults",
+            "OGyApirBReDRQ9nwn5gI"
+        );
+
+        const result = await getDoc(testRef);
+
+        console.log(
+            "PRIVACY TEST:",
+            result.exists()
+                ? "DOCUMENT ACCESSIBLE"
+                : "DOCUMENT NOT FOUND"
+        );
+
+    } catch (error) {
+        console.log("PRIVACY TEST ERROR:", error.code);
+        console.log(error.message);
+    }
+};
 
 // ==========================================
 // UNIVERSAL RESEARCH REPORT BRAND SETTINGS
