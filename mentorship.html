@@ -1016,11 +1016,17 @@ opacity: 0.95;
 </nav>
 
 
+
 <script type="module">
 
 import {
     initializeApp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+
+import {
+    getAuth,
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 
 import {
     getFirestore,
@@ -1042,6 +1048,7 @@ const firebaseConfig = {
 
 
 const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 const db = getFirestore(app);
 
 const approvedMentorList = document.getElementById(
@@ -1051,7 +1058,8 @@ const approvedMentorList = document.getElementById(
 
 async function loadApprovedMentors() {
 
-    approvedMentorList.textContent = "Loading approved mentors...";
+    approvedMentorList.textContent =
+        "Loading approved mentors...";
 
     try {
 
@@ -1078,7 +1086,6 @@ async function loadApprovedMentors() {
             return;
         }
 
-
         snapshot.forEach((mentorDocument) => {
 
             const mentor = mentorDocument.data();
@@ -1087,15 +1094,18 @@ async function loadApprovedMentors() {
             card.className = "mentor-card";
 
             const name = document.createElement("h3");
-            name.textContent = mentor.name || "SurveyMars Mentor";
+            name.textContent =
+                mentor.name || "SurveyMars Mentor";
 
             const expertise = document.createElement("p");
             expertise.textContent =
-                "Area of Expertise: " + (mentor.expertise || "Not provided");
+                "Area of Expertise: " +
+                (mentor.expertise || "Not provided");
 
             const experience = document.createElement("p");
             experience.textContent =
-                "Experience: " + (mentor.experience || "Not provided");
+                "Experience: " +
+                (mentor.experience || "Not provided");
 
             const status = document.createElement("span");
             status.className = "mentor-status";
@@ -1125,9 +1135,23 @@ async function loadApprovedMentors() {
 }
 
 
-loadApprovedMentors();
+onAuthStateChanged(auth, (user) => {
+
+    if (user) {
+
+        loadApprovedMentors();
+
+    } else {
+
+        approvedMentorList.textContent =
+            "Please log in to view the mentor directory.";
+
+    }
+
+});
 
 </script>
+
 </body>
 </html>
 
