@@ -2164,13 +2164,57 @@ async function reviewMentorApplication(
         mentorApplicationMessage.textContent =
             "Updating mentor application...";
 
-        await updateDoc(
-            doc(db, "mentorApplications", applicationId),
-            {
+        await runTransaction(db, async (transaction) => {
+
+            const applicationRef = doc(
+                db,
+                "mentorApplications",
+                applicationId
+            );
+
+            const publicMentorRef = doc(
+                db,
+                "approvedMentors",
+                applicationId
+            );
+
+            const applicationSnapshot =
+                await transaction.get(applicationRef);
+
+            if (!applicationSnapshot.exists()) {
+                throw new Error(
+                    "Mentor application could not be found."
+                );
+            }
+
+            const mentor = applicationSnapshot.data();
+
+            transaction.update(applicationRef, {
                 status: newStatus,
                 reviewedAt: serverTimestamp()
+            });
+
+            if (newStatus === "approved") {
+
+                transaction.set(publicMentorRef, {
+
+                    name: mentor.name || "",
+                    expertise: mentor.expertise || "",
+                    experience: mentor.experience || "",
+
+                    status: "approved",
+
+                    approvedAt: serverTimestamp()
+
+                });
+
+            } else {
+
+                transaction.delete(publicMentorRef);
+
             }
-        );
+
+        });
 
         mentorApplicationMessage.textContent =
             "Mentor application " +
@@ -2192,6 +2236,7 @@ async function reviewMentorApplication(
 
     }
 }
+
 
 // ==========================================
 // ADMINISTRATOR CLIENT SUPPORT INBOX
