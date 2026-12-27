@@ -389,6 +389,23 @@ const researchProjectMessage =
 
 const refreshResearchProjects =
     document.getElementById("refreshResearchProjects");
+    // ==============================
+// MENTOR APPLICATION REVIEW
+// ==============================
+
+const mentorApplicationList =
+    document.getElementById("mentorApplicationList");
+
+const mentorApplicationMessage =
+    document.getElementById("mentorApplicationMessage");
+
+const refreshMentorApplications =
+    document.getElementById("refreshMentorApplications");
+
+refreshMentorApplications.addEventListener(
+    "click",
+    loadMentorApplications
+);
     refreshResearchProjects.addEventListener(
     "click",
     loadResearchProjects
@@ -442,6 +459,7 @@ await loadConsumerPulseResponses();
 await loadPendingCompletions();
 await loadResearchProjects();
 await loadClientSupportTickets();
+await loadMentorApplications();
 
 });  
 
@@ -1963,6 +1981,216 @@ async function saveResearchResults(
         },
         { merge: true }
     );
+}
+
+// ==========================================
+// LOAD AND REVIEW MENTOR APPLICATIONS
+// ==========================================
+
+async function loadMentorApplications() {
+
+    mentorApplicationMessage.textContent =
+        "Loading mentor applications...";
+
+    mentorApplicationList.replaceChildren();
+
+    try {
+
+        const snapshot = await getDocs(
+            collection(db, "mentorApplications")
+        );
+
+        if (snapshot.empty) {
+
+            mentorApplicationList.textContent =
+                "No mentor applications submitted yet.";
+
+            mentorApplicationMessage.textContent = "";
+
+            return;
+        }
+
+        mentorApplicationMessage.textContent =
+            snapshot.size + " mentor application(s) found.";
+
+        snapshot.forEach((applicationSnapshot) => {
+
+            const application = applicationSnapshot.data();
+
+            const card = document.createElement("div");
+
+            card.className = "dashboard-card";
+
+            function addDetail(label, value) {
+
+                const paragraph =
+                    document.createElement("p");
+
+                const strong =
+                    document.createElement("strong");
+
+                strong.textContent = label + ": ";
+
+                paragraph.appendChild(strong);
+
+                paragraph.appendChild(
+                    document.createTextNode(
+                        value || "Not provided"
+                    )
+                );
+
+                card.appendChild(paragraph);
+            }
+
+            const heading =
+                document.createElement("h3");
+
+            heading.textContent =
+                application.name || "Unnamed Applicant";
+
+            card.appendChild(heading);
+
+            addDetail("Applicant UID", application.applicantUid);
+
+            addDetail("Expertise", application.expertise);
+
+            addDetail("Experience", application.experience);
+
+            addDetail("Motivation", application.motivation);
+
+            addDetail("Application Status", application.status);
+
+            if (application.submittedAt?.toDate) {
+
+                addDetail(
+                    "Submitted",
+                    application.submittedAt.toDate().toLocaleString()
+                );
+            }
+
+            if (application.status === "pending") {
+
+                const approveButton =
+                    document.createElement("button");
+
+                approveButton.type = "button";
+
+                approveButton.textContent =
+                    "Approve Application";
+
+                approveButton.style.backgroundColor = "#2e7d32";
+
+                approveButton.style.color = "#ffffff";
+
+                const rejectButton =
+                    document.createElement("button");
+
+                rejectButton.type = "button";
+
+                rejectButton.textContent =
+                    "Reject Application";
+
+                rejectButton.style.backgroundColor = "#c62828";
+
+                rejectButton.style.color = "#ffffff";
+
+                approveButton.addEventListener(
+                    "click",
+                    () => reviewMentorApplication(
+                        applicationSnapshot.id,
+                        "approved"
+                    )
+                );
+
+                rejectButton.addEventListener(
+                    "click",
+                    () => reviewMentorApplication(
+                        applicationSnapshot.id,
+                        "rejected"
+                    )
+                );
+
+                card.appendChild(approveButton);
+
+                card.appendChild(rejectButton);
+
+            }
+
+            mentorApplicationList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "MENTOR APPLICATION ERROR:",
+            error
+        );
+
+        mentorApplicationMessage.textContent =
+            "Unable to load mentor applications: " +
+            (error.code || error.message);
+
+    }
+}
+
+
+// ==========================================
+// APPROVE OR REJECT MENTOR APPLICATION
+// ==========================================
+
+async function reviewMentorApplication(
+    applicationId,
+    newStatus
+) {
+
+    if (
+        newStatus !== "approved" &&
+        newStatus !== "rejected"
+    ) {
+        return;
+    }
+
+    const confirmed = confirm(
+        "Are you sure you want to " +
+        newStatus +
+        " this mentor application?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        mentorApplicationMessage.textContent =
+            "Updating mentor application...";
+
+        await updateDoc(
+            doc(db, "mentorApplications", applicationId),
+            {
+                status: newStatus,
+                reviewedAt: serverTimestamp()
+            }
+        );
+
+        mentorApplicationMessage.textContent =
+            "Mentor application " +
+            newStatus +
+            " successfully.";
+
+        await loadMentorApplications();
+
+    } catch (error) {
+
+        console.error(
+            "MENTOR REVIEW ERROR:",
+            error
+        );
+
+        mentorApplicationMessage.textContent =
+            "Unable to update application: " +
+            (error.code || error.message);
+
+    }
 }
 
 // ==========================================
