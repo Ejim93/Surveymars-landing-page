@@ -1064,9 +1064,9 @@ async function loadApprovedMentors() {
     try {
 
         const mentorQuery = query(
-            collection(db, "mentorApplications"),
-            where("status", "==", "approved")
-        );
+    collection(db, "approvedMentors"),
+    where("status", "==", "approved")
+);
 
         const snapshot = await getDocs(mentorQuery);
 
