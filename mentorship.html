@@ -833,89 +833,26 @@ opacity: 0.95;
 
 </section>
 
-<!-- FEATURED MENTORS --><h2 class="section-title">
+
+<!-- APPROVED MENTOR DIRECTORY -->
+
+<h2 class="section-title" id="mentor-directory">
     Featured Mentors
-</h2><p style="line-height: 1.6; margin-bottom: 20px;">
-    Meet experienced people who may eventually be available
-    to guide SurveyMars members in different areas of growth.
-</p><section><div class="mentor-card">
+</h2>
 
-    <h3>
-        👨‍💼 Business Mentor
-    </h3>
+<p style="line-height: 1.6; margin-bottom: 20px;">
+    Meet experienced people whose mentor applications
+    have been reviewed and approved by SurveyMars.
+</p>
 
-    <p>
-        Experienced business guidance covering
-        entrepreneurship, business planning and growth.
-    </p>
+<section id="approvedMentorList">
 
-    <span class="mentor-status">
-        Mentor Profiles Coming Soon
-    </span>
-
-    <button
-        class="mentor-button"
-        disabled>
-
-        Profile Not Yet Available
-
-    </button>
-
-</div>
-
-
-<div class="mentor-card">
-
-    <h3>
-        👩‍💻 Technology Mentor
-    </h3>
-
-    <p>
-        Guidance around technology, coding, websites
-        and digital project development.
-    </p>
-
-    <span class="mentor-status">
-        Mentor Profiles Coming Soon
-    </span>
-
-    <button
-        class="mentor-button"
-        disabled>
-
-        Profile Not Yet Available
-
-    </button>
-
-</div>
-
-
-<div class="mentor-card">
-
-    <h3>
-        📈 Career Mentor
-    </h3>
-
-    <p>
-        Practical guidance for career development,
-        professional growth and future opportunities.
-    </p>
-
-    <span class="mentor-status">
-        Mentor Profiles Coming Soon
-    </span>
-
-    <button
-        class="mentor-button"
-        disabled>
-
-        Profile Not Yet Available
-
-    </button>
-
-</div>
+    <div class="mentor-card">
+        <p>Loading approved mentors...</p>
+    </div>
 
 </section>
+
 
         <!-- BECOME A MENTOR --><section class="info-card" id="become-mentor"><h2>
     🌟 Become a SurveyMars Mentor
@@ -1078,6 +1015,121 @@ opacity: 0.95;
 
 </nav>
 
+
+<script type="module">
+
+import {
+    initializeApp
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+
+import {
+    getFirestore,
+    collection,
+    getDocs,
+    query,
+    where
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDfY0BVSt_NIqUf3rwgPlRRXLJFLq7-7M8",
+    authDomain: "surveymars-11698.firebaseapp.com",
+    projectId: "surveymars-11698",
+    storageBucket: "surveymars-11698.firebasestorage.app",
+    messagingSenderId: "503727549780",
+    appId: "1:503727549780:web:326a85d7b1f7eca730acc1"
+};
+
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const approvedMentorList = document.getElementById(
+    "approvedMentorList"
+);
+
+
+async function loadApprovedMentors() {
+
+    approvedMentorList.textContent = "Loading approved mentors...";
+
+    try {
+
+        const mentorQuery = query(
+            collection(db, "mentorApplications"),
+            where("status", "==", "approved")
+        );
+
+        const snapshot = await getDocs(mentorQuery);
+
+        approvedMentorList.replaceChildren();
+
+        if (snapshot.empty) {
+
+            const message = document.createElement("div");
+
+            message.className = "mentor-card";
+
+            message.textContent =
+                "There are currently no approved mentors available. Please check again later.";
+
+            approvedMentorList.appendChild(message);
+
+            return;
+        }
+
+
+        snapshot.forEach((mentorDocument) => {
+
+            const mentor = mentorDocument.data();
+
+            const card = document.createElement("div");
+            card.className = "mentor-card";
+
+            const name = document.createElement("h3");
+            name.textContent = mentor.name || "SurveyMars Mentor";
+
+            const expertise = document.createElement("p");
+            expertise.textContent =
+                "Area of Expertise: " + (mentor.expertise || "Not provided");
+
+            const experience = document.createElement("p");
+            experience.textContent =
+                "Experience: " + (mentor.experience || "Not provided");
+
+            const status = document.createElement("span");
+            status.className = "mentor-status";
+            status.textContent = "✓ Approved Mentor";
+
+            card.appendChild(name);
+            card.appendChild(expertise);
+            card.appendChild(experience);
+            card.appendChild(status);
+
+            approvedMentorList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "APPROVED MENTOR DIRECTORY ERROR:",
+            error
+        );
+
+        approvedMentorList.textContent =
+            "We could not load approved mentors. Please try again later.";
+
+    }
+
+}
+
+
+loadApprovedMentors();
+
+</script>
+</body>
+</html>
 
 </body>
 
