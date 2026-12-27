@@ -1,1 +1,471 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Become a Mentor | SurveyMars</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding-bottom: 40px;
+            background: #f5f7fb;
+            color: #222;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: white;
+            padding: 14px 18px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .top-header {
+            max-width: 700px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo img {
+            width: 160px;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .header-link {
+            text-decoration: none;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .page-wrapper {
+            max-width: 700px;
+            margin: 25px auto;
+            padding: 0 15px;
+        }
+
+        .application-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+        }
+
+        .application-card h1 {
+            margin-top: 0;
+            font-size: 26px;
+        }
+
+        .intro {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-top: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #ff9800;
+        }
+
+        .submit-button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            background: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #statusMessage {
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 8px;
+            line-height: 1.5;
+            display: none;
+        }
+
+        .success {
+            display: block !important;
+            background: #e7f7eb;
+            color: #17652b;
+        }
+
+        .error {
+            display: block !important;
+            background: #fdeaea;
+            color: #a52222;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 18px;
+            color: #333;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .notice {
+            margin-top: 22px;
+            padding: 15px;
+            background: #fff6e8;
+            border-radius: 9px;
+            color: #76501c;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="top-header">
+
+        <div class="logo">
+            <img
+                src="surveymars-logo.png"
+                alt="SurveyMars">
+        </div>
+
+        <a href="dashboard.html" class="header-link">
+            🏠 Dashboard
+        </a>
+
+    </div>
+</header>
+
+<main class="page-wrapper">
+
+    <a href="mentorship.html" class="back-link">
+        ← Back to Mentorship
+    </a>
+
+    <section class="application-card">
+
+        <h1>🌟 Become a SurveyMars Mentor</h1>
+
+        <p class="intro">
+            Share your knowledge, experience and practical
+            skills with people who want to learn and grow.
+        </p>
+
+        <div id="loginMessage" style="display:none;">
+            <p>Please log in to your SurveyMars account
+            before submitting a mentor application.</p>
+
+            <a href="login.html">Go to Login</a>
+        </div>
+
+        <form id="mentorApplicationForm">
+
+            <div class="form-group">
+                <label for="name">Full Name</label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    maxlength="100"
+                    required
+                    placeholder="Enter your full name">
+            </div>
+
+            <div class="form-group">
+                <label for="expertise">
+                    Area of Expertise
+                </label>
+
+                <input
+                    type="text"
+                    id="expertise"
+                    name="expertise"
+                    maxlength="200"
+                    required
+                    placeholder="Example: Business, Technology, Marketing">
+            </div>
+
+            <div class="form-group">
+                <label for="experience">
+                    Years of Experience
+                </label>
+
+                <input
+                    type="text"
+                    id="experience"
+                    name="experience"
+                    maxlength="100"
+                    required
+                    placeholder="Example: 5 years">
+            </div>
+
+            <div class="form-group">
+                <label for="motivation">
+                    Why do you want to become a mentor?
+                </label>
+
+                <textarea
+                    id="motivation"
+                    name="motivation"
+                    maxlength="2000"
+                    required
+                    placeholder="Tell us about your experience and how you can help others grow."></textarea>
+            </div>
+
+            <button
+                type="submit"
+                class="submit-button"
+                id="submitButton">
+
+                Submit Mentor Application
+
+            </button>
+
+        </form>
+
+        <div id="statusMessage" role="status"></div>
+
+        <div class="notice">
+            🔐 <strong>Application Review:</strong>
+            Every mentor application will be reviewed by
+            the SurveyMars administration. Submitting an
+            application does not automatically make you
+            a verified or publicly listed mentor.
+        </div>
+
+    </section>
+
+</main>
+
+<script type="module">
+
+import {
+    initializeApp
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+
+import {
+    getAuth,
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+
+const firebaseConfig = {
+
+    apiKey: "AIzaSyDfY0BVSt_NIqUf3rwgPlRRXLJFLq7-7M8",
+
+    authDomain: "surveymars-11698.firebaseapp.com",
+
+    projectId: "surveymars-11698",
+
+    storageBucket: "surveymars-11698.firebasestorage.app",
+
+    messagingSenderId: "503727549780",
+
+    appId: "1:503727549780:web:326a85d7b1f7eca730acc1"
+
+};
+
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const db = getFirestore(app);
+
+
+const form = document.getElementById(
+    "mentorApplicationForm"
+);
+
+const submitButton = document.getElementById(
+    "submitButton"
+);
+
+const statusMessage = document.getElementById(
+    "statusMessage"
+);
+
+const loginMessage = document.getElementById(
+    "loginMessage"
+);
+
+
+let currentUser = null;
+
+
+onAuthStateChanged(auth, (user) => {
+
+    currentUser = user;
+
+    if (!user) {
+
+        form.style.display = "none";
+
+        loginMessage.style.display = "block";
+
+    } else {
+
+        form.style.display = "block";
+
+        loginMessage.style.display = "none";
+
+    }
+
+});
+
+
+form.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    if (!currentUser) {
+
+        statusMessage.className = "error";
+
+        statusMessage.textContent =
+            "Please log in before submitting your application.";
+
+        return;
+
+    }
+
+
+    const name = document.getElementById("name").value.trim();
+
+    const expertise = document.getElementById("expertise").value.trim();
+
+    const experience = document.getElementById("experience").value.trim();
+
+    const motivation = document.getElementById("motivation").value.trim();
+
+
+    if (!name || !expertise || !experience || !motivation) {
+
+        statusMessage.className = "error";
+
+        statusMessage.textContent =
+            "Please complete all application fields.";
+
+        return;
+
+    }
+
+
+    submitButton.disabled = true;
+
+    submitButton.textContent = "Submitting Application...";
+
+    statusMessage.style.display = "none";
+
+
+    try {
+
+        await addDoc(
+            collection(db, "mentorApplications"),
+            {
+
+                applicantUid: currentUser.uid,
+
+                name: name,
+
+                expertise: expertise,
+
+                experience: experience,
+
+                motivation: motivation,
+
+                status: "pending",
+
+                submittedAt: serverTimestamp()
+
+            }
+        );
+
+
+        form.reset();
+
+        statusMessage.className = "success";
+
+        statusMessage.textContent =
+            "Your mentor application has been submitted successfully. It is now awaiting administrator review.";
+
+
+    } catch (error) {
+
+        console.error(
+            "MENTOR APPLICATION ERROR:",
+            error
+        );
+
+        statusMessage.className = "error";
+
+        statusMessage.textContent =
+            "We could not submit your application. Please try again. Error: " +
+            error.message;
+
+    } finally {
+
+        submitButton.disabled = false;
+
+        submitButton.textContent =
+            "Submit Mentor Application";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
+
