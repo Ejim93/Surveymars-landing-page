@@ -877,6 +877,31 @@ opacity: 0.95;
     </div>
 
 </section>
+<!-- =====================================
+     MEMBER MENTORSHIP TRACKING
+===================================== -->
+
+<section id="myMentorshipRequests"
+         style="margin-top: 35px;">
+
+    <h2 class="section-title">
+        My Mentorship Requests
+    </h2>
+
+    <p style="line-height: 1.6; margin-bottom: 20px;">
+        Track the progress of your mentorship requests
+        and see responses from your mentors.
+    </p>
+
+    <div id="myMentorRequestsList">
+
+        <div class="mentor-card">
+            <p>Loading your mentorship requests...</p>
+        </div>
+
+    </div>
+
+</section>
 
 
         <!-- BECOME A MENTOR --><section class="info-card" id="become-mentor"><h2>
@@ -1478,6 +1503,136 @@ else if (request.status === "active") {
 
 }
 
+// ==========================================
+// LOAD MEMBER'S OWN MENTORSHIP REQUESTS
+// ==========================================
+
+async function loadMyMentorshipRequests(menteeUid) {
+
+    myMentorRequestsList.textContent =
+        "Loading your mentorship requests...";
+
+    try {
+
+        const memberQuery = query(
+            collection(db, "mentorRequests"),
+            where("menteeUid", "==", menteeUid)
+        );
+
+        const snapshot = await getDocs(memberQuery);
+
+        myMentorRequestsList.replaceChildren();
+
+        if (snapshot.empty) {
+
+            const message = document.createElement("div");
+
+            message.className = "mentor-card";
+
+            message.textContent =
+                "You have not submitted any mentorship requests yet.";
+
+            myMentorRequestsList.appendChild(message);
+
+            return;
+        }
+
+        snapshot.forEach((requestDocument) => {
+
+            const request = requestDocument.data();
+
+            const card = document.createElement("div");
+            card.className = "mentor-card";
+
+            const mentorName = document.createElement("h3");
+
+            mentorName.textContent =
+                request.mentorName || "SurveyMars Mentor";
+
+            const message = document.createElement("p");
+
+            message.textContent =
+                "Your message: " +
+                (request.message || "No message provided.");
+
+            const status = document.createElement("p");
+
+            status.textContent =
+                "Current Status: " +
+                (request.status || "pending");
+
+            card.appendChild(mentorName);
+            card.appendChild(message);
+            card.appendChild(status);
+
+            if (
+                ["pending", "accepted", "active"]
+                .includes(request.status)
+            ) {
+
+                const cancelButton =
+                    document.createElement("button");
+
+                cancelButton.className = "mentor-button";
+                cancelButton.textContent = "Cancel Request";
+
+                cancelButton.addEventListener("click", async () => {
+
+                    if (!confirm(
+                        "Are you sure you want to cancel this mentorship request?"
+                    )) {
+                        return;
+                    }
+
+                    try {
+
+                        await updateDoc(
+                            doc(db, "mentorRequests", requestDocument.id),
+                            {
+                                status: "cancelled",
+                                updatedAt: serverTimestamp()
+                            }
+                        );
+
+                        alert("Mentorship request cancelled.");
+
+                        await loadMyMentorshipRequests(menteeUid);
+
+                    } catch (error) {
+
+                        console.error(
+                            "CANCEL REQUEST ERROR:",
+                            error
+                        );
+
+                        alert("Unable to cancel this request.");
+
+                    }
+
+                });
+
+                card.appendChild(cancelButton);
+
+            }
+
+            myMentorRequestsList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "MY MENTORSHIP REQUESTS ERROR:",
+            error
+        );
+
+        myMentorRequestsList.textContent =
+            "We could not load your mentorship requests.";
+
+    }
+
+}
+
 
 onAuthStateChanged(auth, (user) => {
 
@@ -1487,6 +1642,8 @@ onAuthStateChanged(auth, (user) => {
 
         loadIncomingMentorRequests(user.uid);
 
+        loadMyMentorshipRequests(user.uid);
+
     } else {
 
         approvedMentorList.textContent =
@@ -1494,6 +1651,9 @@ onAuthStateChanged(auth, (user) => {
 
         mentorRequestsList.textContent =
             "Please log in to view mentorship requests.";
+
+        myMentorRequestsList.textContent =
+            "Please log in to view your mentorship requests.";
 
     }
 
