@@ -1242,6 +1242,151 @@ approvedMentorList.appendChild(card);
     }
 
 }
+    // ==========================================
+// LOAD INCOMING MENTORSHIP REQUESTS
+// ==========================================
+
+async function loadIncomingMentorRequests(mentorUid) {
+
+    mentorRequestsList.textContent =
+        "Loading mentorship requests...";
+
+    try {
+
+        const requestQuery = query(
+            collection(db, "mentorRequests"),
+            where("mentorUid", "==", mentorUid)
+        );
+
+        const snapshot = await getDocs(requestQuery);
+
+        mentorRequestsList.replaceChildren();
+
+        if (snapshot.empty) {
+
+            const message = document.createElement("div");
+
+            message.className = "mentor-card";
+
+            message.textContent =
+                "You have no incoming mentorship requests yet.";
+
+            mentorRequestsList.appendChild(message);
+
+            return;
+        }
+
+        snapshot.forEach((requestDocument) => {
+
+            const request = requestDocument.data();
+
+            const card = document.createElement("div");
+            card.className = "mentor-card";
+
+            const title = document.createElement("h3");
+            title.textContent = "Mentorship Request";
+
+            const message = document.createElement("p");
+            message.textContent =
+                "Message: " + (request.message || "No message provided.");
+
+            const status = document.createElement("p");
+            status.textContent =
+                "Status: " + (request.status || "pending");
+
+            card.appendChild(title);
+            card.appendChild(message);
+            card.appendChild(status);
+
+            if (request.status === "pending") {
+
+                const acceptButton =
+                    document.createElement("button");
+
+                acceptButton.className = "mentor-button";
+                acceptButton.textContent = "Accept Request";
+
+                acceptButton.addEventListener("click", async () => {
+
+                    try {
+
+                        await updateDoc(
+                            doc(db, "mentorRequests", requestDocument.id),
+                            {
+                                status: "accepted",
+                                updatedAt: serverTimestamp()
+                            }
+                        );
+
+                        alert("Mentorship request accepted.");
+
+                        await loadIncomingMentorRequests(mentorUid);
+
+                    } catch (error) {
+
+                        console.error("ACCEPT REQUEST ERROR:", error);
+
+                        alert("Unable to accept this request.");
+
+                    }
+
+                });
+
+                const declineButton =
+                    document.createElement("button");
+
+                declineButton.className = "mentor-button";
+                declineButton.textContent = "Decline Request";
+
+                declineButton.addEventListener("click", async () => {
+
+                    if (!confirm("Are you sure you want to decline this request?")) {
+                        return;
+                    }
+
+                    try {
+
+                        await updateDoc(
+                            doc(db, "mentorRequests", requestDocument.id),
+                            {
+                                status: "declined",
+                                updatedAt: serverTimestamp()
+                            }
+                        );
+
+                        alert("Mentorship request declined.");
+
+                        await loadIncomingMentorRequests(mentorUid);
+
+                    } catch (error) {
+
+                        console.error("DECLINE REQUEST ERROR:", error);
+
+                        alert("Unable to decline this request.");
+
+                    }
+
+                });
+
+                card.appendChild(acceptButton);
+                card.appendChild(declineButton);
+
+            }
+
+            mentorRequestsList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("INCOMING MENTOR REQUEST ERROR:", error);
+
+        mentorRequestsList.textContent =
+            "We could not load your mentorship requests.";
+
+    }
+
+}
 
 
 onAuthStateChanged(auth, (user) => {
@@ -1250,10 +1395,15 @@ onAuthStateChanged(auth, (user) => {
 
         loadApprovedMentors();
 
+        loadIncomingMentorRequests(user.uid);
+
     } else {
 
         approvedMentorList.textContent =
             "Please log in to view the mentor directory.";
+
+        mentorRequestsList.textContent =
+            "Please log in to view mentorship requests.";
 
     }
 
