@@ -1637,6 +1637,9 @@ async function loadMyMentorshipRequests(menteeUid) {
 onAuthStateChanged(auth, (user) => {
 
     if (user) {
+        console.log("CURRENT USER UID:", user.uid);
+console.log("CURRENT USER EMAIL:", user.email);
+console.log("IS ADMIN:", user.uid === "7S1e5aUxynaSDkzDiNNmXYaD1IH3");
 
         loadApprovedMentors();
 
