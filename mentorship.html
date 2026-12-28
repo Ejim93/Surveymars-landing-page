@@ -852,6 +852,31 @@ opacity: 0.95;
     </div>
 
 </section>
+        <!-- =====================================
+     INCOMING MENTORSHIP REQUESTS
+===================================== -->
+
+<section id="incomingMentorRequests"
+         style="margin-top: 35px;">
+
+    <h2 class="section-title">
+        Incoming Mentorship Requests
+    </h2>
+
+    <p style="line-height: 1.6; margin-bottom: 20px;">
+        Review requests from members who want you
+        to guide them through mentorship.
+    </p>
+
+    <div id="mentorRequestsList">
+
+        <div class="mentor-card">
+            <p>Loading mentorship requests...</p>
+        </div>
+
+    </div>
+
+</section>
 
 
         <!-- BECOME A MENTOR --><section class="info-card" id="become-mentor"><h2>
@@ -1035,7 +1060,9 @@ import {
     query,
     where,
     addDoc,
-    serverTimestamp
+    serverTimestamp,
+    doc,
+    updateDoc
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 
