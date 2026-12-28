@@ -1113,14 +1113,93 @@ async function loadApprovedMentors() {
             status.className = "mentor-status";
             status.textContent = "✓ Approved Mentor";
 
-            card.appendChild(name);
-            card.appendChild(expertise);
-            card.appendChild(experience);
-            card.appendChild(status);
+card.appendChild(name);
+card.appendChild(expertise);
+card.appendChild(experience);
+card.appendChild(status);
 
-            approvedMentorList.appendChild(card);
+
+// REQUEST MENTORSHIP BUTTON
+
+const requestButton = document.createElement("button");
+
+requestButton.className = "mentor-button";
+requestButton.textContent = "Request Mentorship";
+
+requestButton.addEventListener("click", async () => {
+
+    const user = auth.currentUser;
+
+    if (!user) {
+        alert("Please log in to request mentorship.");
+        return;
+    }
+
+    if (!mentor.applicantUid) {
+        alert("This mentor profile is missing its account information.");
+        return;
+    }
+
+    if (user.uid === mentor.applicantUid) {
+        alert("You cannot request mentorship from yourself.");
+        return;
+    }
+
+    const message = prompt(
+        "Tell this mentor why you would like their guidance:"
+    );
+
+    if (message === null) {
+        return;
+    }
+
+    if (!message.trim()) {
+        alert("Please enter a short message.");
+        return;
+    }
+
+    if (message.length > 2000) {
+        alert("Your message must not exceed 2000 characters.");
+        return;
+    }
+
+    requestButton.disabled = true;
+    requestButton.textContent = "Sending Request...";
+
+    try {
+
+        await addDoc(collection(db, "mentorRequests"), {
+
+            menteeUid: user.uid,
+            mentorUid: mentor.applicantUid,
+            mentorId: mentorDocument.id,
+            mentorName: mentor.name || "SurveyMars Mentor",
+            message: message.trim(),
+            status: "pending",
+            createdAt: serverTimestamp()
 
         });
+
+        alert("Your mentorship request was sent successfully!");
+
+        requestButton.textContent = "Request Sent";
+
+    } catch (error) {
+
+        console.error("MENTOR REQUEST ERROR:", error);
+
+        alert("We could not send your request. Please try again.");
+
+        requestButton.disabled = false;
+        requestButton.textContent = "Request Mentorship";
+
+    }
+
+});
+
+card.appendChild(requestButton);
+
+approvedMentorList.appendChild(card);
 
     } catch (error) {
 
