@@ -2139,6 +2139,7 @@ async function loadMentorApplications() {
 // APPROVE OR REJECT MENTOR APPLICATION
 // ==========================================
 
+
 async function reviewMentorApplication(
     applicationId,
     newStatus
@@ -2198,17 +2199,18 @@ async function reviewMentorApplication(
 
                 transaction.set(publicMentorRef, {
 
-    applicantUid: mentor.applicantUid,
+                    applicantUid: mentor.applicantUid,
+                    name: mentor.name || "",
+                    expertise: mentor.expertise || "",
+                    experience: mentor.experience || "",
+                    status: "approved",
+                    approvedAt: serverTimestamp()
 
-    name: mentor.name || "",
-    expertise: mentor.expertise || "",
-    experience: mentor.experience || "",
+                });
 
-    status: "approved",
+            }
 
-    approvedAt: serverTimestamp()
-
-});
+        });
 
         mentorApplicationMessage.textContent =
             "Mentor application " +
@@ -2229,6 +2231,7 @@ async function reviewMentorApplication(
             (error.code || error.message);
 
     }
+
 }
 
 
