@@ -2198,23 +2198,17 @@ async function reviewMentorApplication(
 
                 transaction.set(publicMentorRef, {
 
-                    name: mentor.name || "",
-                    expertise: mentor.expertise || "",
-                    experience: mentor.experience || "",
+    applicantUid: mentor.applicantUid,
 
-                    status: "approved",
+    name: mentor.name || "",
+    expertise: mentor.expertise || "",
+    experience: mentor.experience || "",
 
-                    approvedAt: serverTimestamp()
+    status: "approved",
 
-                });
+    approvedAt: serverTimestamp()
 
-            } else {
-
-                transaction.delete(publicMentorRef);
-
-            }
-
-        });
+});
 
         mentorApplicationMessage.textContent =
             "Mentor application " +
