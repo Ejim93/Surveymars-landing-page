@@ -1298,80 +1298,170 @@ async function loadIncomingMentorRequests(mentorUid) {
             card.appendChild(message);
             card.appendChild(status);
 
-            if (request.status === "pending") {
+            
+if (request.status === "pending") {
 
-                const acceptButton =
-                    document.createElement("button");
+    const acceptButton =
+        document.createElement("button");
 
-                acceptButton.className = "mentor-button";
-                acceptButton.textContent = "Accept Request";
+    acceptButton.className = "mentor-button";
+    acceptButton.textContent = "Accept Request";
 
-                acceptButton.addEventListener("click", async () => {
+    acceptButton.addEventListener("click", async () => {
 
-                    try {
+        try {
 
-                        await updateDoc(
-                            doc(db, "mentorRequests", requestDocument.id),
-                            {
-                                status: "accepted",
-                                updatedAt: serverTimestamp()
-                            }
-                        );
+            await updateDoc(
+                doc(db, "mentorRequests", requestDocument.id),
+                {
+                    status: "accepted",
+                    updatedAt: serverTimestamp()
+                }
+            );
 
-                        alert("Mentorship request accepted.");
+            alert("Mentorship request accepted.");
 
-                        await loadIncomingMentorRequests(mentorUid);
+            await loadIncomingMentorRequests(mentorUid);
 
-                    } catch (error) {
+        } catch (error) {
 
-                        console.error("ACCEPT REQUEST ERROR:", error);
+            console.error("ACCEPT REQUEST ERROR:", error);
 
-                        alert("Unable to accept this request.");
+            alert("Unable to accept this request.");
 
-                    }
+        }
 
-                });
+    });
 
-                const declineButton =
-                    document.createElement("button");
+    const declineButton =
+        document.createElement("button");
 
-                declineButton.className = "mentor-button";
-                declineButton.textContent = "Decline Request";
+    declineButton.className = "mentor-button";
+    declineButton.textContent = "Decline Request";
 
-                declineButton.addEventListener("click", async () => {
+    declineButton.addEventListener("click", async () => {
 
-                    if (!confirm("Are you sure you want to decline this request?")) {
-                        return;
-                    }
+        if (!confirm("Are you sure you want to decline this request?")) {
+            return;
+        }
 
-                    try {
+        try {
 
-                        await updateDoc(
-                            doc(db, "mentorRequests", requestDocument.id),
-                            {
-                                status: "declined",
-                                updatedAt: serverTimestamp()
-                            }
-                        );
+            await updateDoc(
+                doc(db, "mentorRequests", requestDocument.id),
+                {
+                    status: "declined",
+                    updatedAt: serverTimestamp()
+                }
+            );
 
-                        alert("Mentorship request declined.");
+            alert("Mentorship request declined.");
 
-                        await loadIncomingMentorRequests(mentorUid);
+            await loadIncomingMentorRequests(mentorUid);
 
-                    } catch (error) {
+        } catch (error) {
 
-                        console.error("DECLINE REQUEST ERROR:", error);
+            console.error("DECLINE REQUEST ERROR:", error);
 
-                        alert("Unable to decline this request.");
+            alert("Unable to decline this request.");
 
-                    }
+        }
 
-                });
+    });
 
-                card.appendChild(acceptButton);
-                card.appendChild(declineButton);
+    card.appendChild(acceptButton);
+    card.appendChild(declineButton);
 
-            }
+}
+
+// START ACCEPTED MENTORSHIP
+
+else if (request.status === "accepted") {
+
+    const startButton =
+        document.createElement("button");
+
+    startButton.className = "mentor-button";
+    startButton.textContent = "Start Mentorship";
+
+    startButton.addEventListener("click", async () => {
+
+        if (!confirm("Start this mentorship now?")) {
+            return;
+        }
+
+        try {
+
+            await updateDoc(
+                doc(db, "mentorRequests", requestDocument.id),
+                {
+                    status: "active",
+                    updatedAt: serverTimestamp()
+                }
+            );
+
+            alert("Mentorship is now active.");
+
+            await loadIncomingMentorRequests(mentorUid);
+
+        } catch (error) {
+
+            console.error("START MENTORSHIP ERROR:", error);
+
+            alert("Unable to start mentorship.");
+
+        }
+
+    });
+
+    card.appendChild(startButton);
+
+}
+
+// COMPLETE ACTIVE MENTORSHIP
+
+else if (request.status === "active") {
+
+    const completeButton =
+        document.createElement("button");
+
+    completeButton.className = "mentor-button";
+    completeButton.textContent = "Mark Completed";
+
+    completeButton.addEventListener("click", async () => {
+
+        if (!confirm("Mark this mentorship as completed?")) {
+            return;
+        }
+
+        try {
+
+            await updateDoc(
+                doc(db, "mentorRequests", requestDocument.id),
+                {
+                    status: "completed",
+                    updatedAt: serverTimestamp()
+                }
+            );
+
+            alert("Mentorship marked as completed.");
+
+            await loadIncomingMentorRequests(mentorUid);
+
+        } catch (error) {
+
+            console.error("COMPLETE MENTORSHIP ERROR:", error);
+
+            alert("Unable to complete mentorship.");
+
+        }
+
+    });
+
+    card.appendChild(completeButton);
+
+}
+
 
             mentorRequestsList.appendChild(card);
 
