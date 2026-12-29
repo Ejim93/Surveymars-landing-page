@@ -1287,6 +1287,13 @@ async function loadIncomingMentorRequests(mentorUid) {
         console.log("MENTOR UID BEING SEARCHED:", mentorUid);
 console.log("INCOMING REQUESTS FOUND:", snapshot.size);
 console.log("REQUEST DOCUMENTS:", snapshot.docs.map(d => d.data()));
+        const allRequestsSnapshot = await getDocs(
+    collection(db, "mentorRequests")
+);
+
+console.log("FIREBASE PROJECT:", db.app.options.projectId);
+console.log("TOTAL REQUEST DOCUMENTS VISIBLE:", allRequestsSnapshot.size);
+console.log("ALL REQUEST DATA:", allRequestsSnapshot.docs.map(d => d.data()));
 
         mentorRequestsList.replaceChildren();
 
