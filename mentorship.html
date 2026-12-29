@@ -1123,10 +1123,7 @@ async function loadApprovedMentors() {
 );
 
         const snapshot = await getDocs(mentorQuery);
-        console.log("MENTOR UID BEING SEARCHED:", mentorUid);
-console.log("INCOMING REQUESTS FOUND:", snapshot.size);
-console.log("REQUEST DOCUMENTS:", snapshot.docs.map(d => d.data()));
-
+        
         approvedMentorList.replaceChildren();
 
         if (snapshot.empty) {
@@ -1287,6 +1284,9 @@ async function loadIncomingMentorRequests(mentorUid) {
         );
 
         const snapshot = await getDocs(requestQuery);
+        console.log("MENTOR UID BEING SEARCHED:", mentorUid);
+console.log("INCOMING REQUESTS FOUND:", snapshot.size);
+console.log("REQUEST DOCUMENTS:", snapshot.docs.map(d => d.data()));
 
         mentorRequestsList.replaceChildren();
 
