@@ -1290,6 +1290,19 @@ async function loadIncomingMentorRequests(mentorUid) {
         );
 
         const snapshot = await getDocs(requestQuery);
+        const allRequestsSnapshot = await getDocs(
+    collection(db, "mentorRequests")
+);
+
+console.log(
+    "TOTAL REQUESTS VISIBLE TO ADMIN:",
+    allRequestsSnapshot.size
+);
+
+console.log(
+    "ALL REQUESTS:",
+    allRequestsSnapshot.docs.map(d => d.data())
+);
         console.log("MENTOR UID BEING SEARCHED:", mentorUid);
 console.log("INCOMING REQUESTS FOUND:", snapshot.size);
 console.log("REQUEST DOCUMENTS:", snapshot.docs.map(d => d.data()));
