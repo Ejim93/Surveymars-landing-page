@@ -1305,6 +1305,11 @@ console.log(
 );
         console.log("MENTOR UID BEING SEARCHED:", mentorUid);
 console.log("INCOMING REQUESTS FOUND:", snapshot.size);
+        const diagnosticMessage = document.getElementById("mentorRequestsMessage");
+
+diagnosticMessage.textContent =
+    "Incoming requests found: " + snapshot.size +
+    ". Mentor UID searched: " + mentorUid;
 console.log("REQUEST DOCUMENTS:", snapshot.docs.map(d => d.data()));
         
         mentorRequestsList.replaceChildren();
