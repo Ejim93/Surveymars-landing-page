@@ -1108,7 +1108,13 @@ const db = getFirestore(app);
 const approvedMentorList = document.getElementById(
     "approvedMentorList"
 );
+const mentorRequestsList = document.getElementById(
+    "mentorRequestsList"
+);
 
+const myMentorRequestsList = document.getElementById(
+    "myMentorRequestsList"
+);
 
 async function loadApprovedMentors() {
 
@@ -1287,14 +1293,7 @@ async function loadIncomingMentorRequests(mentorUid) {
         console.log("MENTOR UID BEING SEARCHED:", mentorUid);
 console.log("INCOMING REQUESTS FOUND:", snapshot.size);
 console.log("REQUEST DOCUMENTS:", snapshot.docs.map(d => d.data()));
-        const allRequestsSnapshot = await getDocs(
-    collection(db, "mentorRequests")
-);
-
-console.log("FIREBASE PROJECT:", db.app.options.projectId);
-console.log("TOTAL REQUEST DOCUMENTS VISIBLE:", allRequestsSnapshot.size);
-console.log("ALL REQUEST DATA:", allRequestsSnapshot.docs.map(d => d.data()));
-
+        
         mentorRequestsList.replaceChildren();
 
         if (snapshot.empty) {
@@ -1673,9 +1672,6 @@ console.log("IS ADMIN:", user.uid === "7S1e5aUxynaSDkzDiNNmXYaD1IH3");
 });
 
 </script>
-
-</body>
-</html>
 
 </body>
 
