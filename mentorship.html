@@ -1303,7 +1303,8 @@ console.log("REQUEST DOCUMENTS:", snapshot.docs.map(d => d.data()));
             message.className = "mentor-card";
 
             message.textContent =
-                "You have no incoming mentorship requests yet.";
+                message.textContent =
+    "You have no incoming mentorship requests yet. UID searched: " + mentorUid;
 
             mentorRequestsList.appendChild(message);
 
