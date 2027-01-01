@@ -1292,7 +1292,8 @@ async function loadIncomingMentorRequests(mentorUid) {
             collection(db, "mentorRequests"),
             where("mentorUid", "==", mentorUid)
         );
-
+        
+const snapshot = await getDocs(requestQuery);
         
 
 console.log(
