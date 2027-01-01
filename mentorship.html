@@ -1740,7 +1740,297 @@ async function loadMyMentorshipRequests(menteeUid) {
 }
 
 }
+// ==========================================
+// LOAD MENTORSHIP CONVERSATIONS
+// ==========================================
 
+async function loadMentorshipConversations(userUid) {
+
+    const conversationList =
+        document.getElementById("mentorshipConversations");
+
+    if (!conversationList) return;
+
+    conversationList.textContent =
+        "Loading your conversations...";
+
+    try {
+
+        const menteeQuery = query(
+            collection(db, "mentorRequests"),
+            where("menteeUid", "==", userUid)
+        );
+
+        const mentorQuery = query(
+            collection(db, "mentorRequests"),
+            where("mentorUid", "==", userUid)
+        );
+
+        const [menteeSnapshot, mentorSnapshot] =
+            await Promise.all([
+                getDocs(menteeQuery),
+                getDocs(mentorQuery)
+            ]);
+
+        const requests = new Map();
+
+        menteeSnapshot.forEach((item) => {
+            requests.set(item.id, item);
+        });
+
+        mentorSnapshot.forEach((item) => {
+            requests.set(item.id, item);
+        });
+
+        conversationList.replaceChildren();
+
+        const conversations = [...requests.values()].filter(
+            (item) =>
+                ["accepted", "active", "completed"]
+                .includes(item.data().status)
+        );
+
+        if (conversations.length === 0) {
+
+            conversationList.textContent =
+                "You have no accepted mentorship conversations yet.";
+
+            return;
+        }
+
+        conversations.forEach((requestDocument) => {
+
+            const request = requestDocument.data();
+
+            const card = document.createElement("div");
+            card.className = "mentor-card";
+
+            const heading = document.createElement("h3");
+
+            heading.textContent =
+                request.mentorUid === userUid
+                    ? "Mentee conversation"
+                    : (request.mentorName || "SurveyMars Mentor");
+
+            const status = document.createElement("p");
+
+            status.textContent =
+                "Status: " + request.status;
+
+            const openButton = document.createElement("button");
+
+            openButton.className = "mentor-button";
+            openButton.textContent = "Open Conversation";
+
+            openButton.addEventListener("click", () => {
+
+                openMentorshipConversation(
+                    requestDocument.id,
+                    heading.textContent,
+                    request.status,
+                    userUid
+                );
+
+            });
+
+            card.appendChild(heading);
+            card.appendChild(status);
+            card.appendChild(openButton);
+
+            conversationList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "LOAD MENTORSHIP CONVERSATIONS ERROR:",
+            error
+        );
+
+        conversationList.textContent =
+            "Unable to load your mentorship conversations.";
+
+    }
+
+}
+    // ==========================================
+// OPEN A MENTORSHIP CONVERSATION
+// ==========================================
+
+let unsubscribeMentorshipMessages = null;
+
+function openMentorshipConversation(
+    requestId,
+    partnerName,
+    requestStatus,
+    userUid
+) {
+
+    const chatBox =
+        document.getElementById("mentorshipChat");
+
+    const chatPartnerName =
+        document.getElementById("chatPartnerName");
+
+    const messageHistory =
+        document.getElementById("mentorshipMessageHistory");
+
+    const messageInput =
+        document.getElementById("mentorshipMessageInput");
+
+    const sendButton =
+        document.getElementById("sendMentorshipMessage");
+
+    const messageStatus =
+        document.getElementById("mentorshipMessageStatus");
+
+    if (
+        !chatBox ||
+        !chatPartnerName ||
+        !messageHistory ||
+        !messageInput ||
+        !sendButton ||
+        !messageStatus
+    ) {
+        console.error("Mentorship chat elements are missing.");
+        return;
+    }
+
+    chatBox.style.display = "block";
+
+    chatPartnerName.textContent =
+        "Conversation with " + partnerName;
+
+    messageHistory.textContent =
+        "Loading messages...";
+
+    messageInput.value = "";
+
+    const canSend =
+        ["accepted", "active"].includes(requestStatus);
+
+    messageInput.disabled = !canSend;
+    sendButton.disabled = !canSend;
+
+    messageStatus.textContent = canSend
+        ? "You can send messages."
+        : "This mentorship is completed. You can read messages but cannot send new ones.";
+
+    if (unsubscribeMentorshipMessages) {
+        unsubscribeMentorshipMessages();
+    }
+
+    const messagesRef = collection(
+        db,
+        "mentorRequests",
+        requestId,
+        "messages"
+    );
+
+    const messagesQuery = query(
+        messagesRef,
+        orderBy("createdAt", "asc")
+    );
+
+    unsubscribeMentorshipMessages = onSnapshot(
+        messagesQuery,
+        (snapshot) => {
+
+            messageHistory.replaceChildren();
+
+            if (snapshot.empty) {
+                messageHistory.textContent =
+                    "No messages yet. Start the conversation.";
+                return;
+            }
+
+            snapshot.forEach((messageDocument) => {
+
+                const message = messageDocument.data();
+
+                const messageLine =
+                    document.createElement("p");
+
+                const sender =
+                    message.senderUid === userUid
+                        ? "You"
+                        : partnerName;
+
+                messageLine.textContent =
+                    sender + ": " + message.text;
+
+                messageHistory.appendChild(messageLine);
+
+            });
+
+            messageHistory.scrollTop =
+                messageHistory.scrollHeight;
+
+        },
+        (error) => {
+
+            console.error(
+                "LOAD MESSAGES ERROR:",
+                error
+            );
+
+            messageHistory.textContent =
+                "Unable to load messages.";
+
+        }
+    );
+
+    sendButton.onclick = async () => {
+
+        const text = messageInput.value.trim();
+
+        if (!text) {
+            messageStatus.textContent =
+                "Please write a message first.";
+            return;
+        }
+
+        if (!canSend) {
+            messageStatus.textContent =
+                "This mentorship is completed.";
+            return;
+        }
+
+        sendButton.disabled = true;
+
+        try {
+
+            await addDoc(messagesRef, {
+                senderUid: userUid,
+                text: text,
+                createdAt: serverTimestamp()
+            });
+
+            messageInput.value = "";
+
+            messageStatus.textContent =
+                "Message sent successfully.";
+
+        } catch (error) {
+
+            console.error(
+                "SEND MESSAGE ERROR:",
+                error
+            );
+
+            messageStatus.textContent =
+                "Unable to send message. Please try again.";
+
+        } finally {
+
+            sendButton.disabled = false;
+
+        }
+
+    };
+
+}
 
 onAuthStateChanged(auth, (user) => {
 
