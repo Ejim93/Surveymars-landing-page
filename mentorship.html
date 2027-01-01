@@ -1288,42 +1288,35 @@ async function loadIncomingMentorRequests(mentorUid) {
 
     try {
 
-        const requestQuery = query(
+                 const requestQuery = query(
             collection(db, "mentorRequests"),
             where("mentorUid", "==", mentorUid)
         );
-        
-const snapshot = await getDocs(requestQuery);
-        
 
-console.log(
-    "TOTAL REQUESTS VISIBLE TO ADMIN:",
-    allRequestsSnapshot.size
-);
+        const snapshot = await getDocs(requestQuery);
 
-console.log(
-    "ALL REQUESTS:",
-    allRequestsSnapshot.docs.map(d => d.data())
-);
-        console.log("MENTOR UID BEING SEARCHED:", mentorUid);
-        console.log("SEARCHED UID LENGTH:", mentorUid.length);
-console.log("INCOMING REQUESTS FOUND:", snapshot.size);
         console.log(
-    "STORED UID LENGTH:",
-    allRequestsSnapshot.docs[0].data().mentorUid.length
-);
-        const diagnosticMessage = document.getElementById("mentorRequestsMessage");
+            "MENTOR UID BEING SEARCHED:",
+            mentorUid
+        );
 
-const diagnosticMessage =
-    document.getElementById("mentorRequestsMessage");
+        console.log(
+            "INCOMING REQUESTS FOUND:",
+            snapshot.size
+        );
 
-diagnosticMessage.textContent =
-    "Incoming requests loaded: " + snapshot.size;
+        const diagnosticMessage =
+            document.getElementById("mentorRequestsMessage");
 
-console.log(
-    "INCOMING MENTOR REQUESTS:",
-    snapshot.docs.map(d => d.data())
-);
+        if (diagnosticMessage) {
+            diagnosticMessage.textContent =
+                "Incoming requests loaded: " + snapshot.size;
+        }
+
+        console.log(
+            "INCOMING MENTOR REQUESTS:",
+            snapshot.docs.map(d => d.data())
+        );
         mentorRequestsList.replaceChildren();
 
         if (snapshot.empty) {
@@ -1334,7 +1327,7 @@ console.log(
 
             message.textContent =
                 message.textContent =
-    "You have no incoming mentorship requests yet. UID searched: " + mentorUid;
+    "You have no incoming mentorship requests yet. " ;
 
             mentorRequestsList.appendChild(message);
 
@@ -1469,7 +1462,7 @@ else if (request.status === "accepted") {
 
             await loadIncomingMentorRequests(mentorUid);
 
-        } catch (error) {
+       catch (error) {
 
             console.error("START MENTORSHIP ERROR:", error);
 
@@ -1534,12 +1527,20 @@ else if (request.status === "active") {
 
     } catch (error) {
 
-        console.error("INCOMING MENTOR REQUEST ERROR:", error);
+    console.error("INCOMING MENTOR REQUEST ERROR:", error);
 
-        mentorRequestsList.textContent =
-            "We could not load your mentorship requests.";
+    mentorRequestsList.textContent =
+        "We could not load incoming mentorship requests.";
 
+    const diagnosticMessage =
+        document.getElementById("mentorRequestsMessage");
+
+    if (diagnosticMessage) {
+        diagnosticMessage.textContent =
+            "Incoming requests could not be loaded.";
     }
+
+}
 
 }
 
@@ -1572,7 +1573,7 @@ async function loadMyMentorshipRequests(menteeUid) {
             message.textContent =
                 "You have not submitted any mentorship requests yet.";
 
-            myMentorRequestsList.appendChild(message);
+ }             myMentorRequestsList.appendChild(message);
 
             return;
         }
