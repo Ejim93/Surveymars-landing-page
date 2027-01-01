@@ -1311,10 +1311,20 @@ console.log(
 console.log("INCOMING REQUESTS FOUND:", snapshot.size);
         const diagnosticMessage = document.getElementById("mentorRequestsMessage");
 
+const requestDetails = allRequestsSnapshot.docs.map((requestDoc) => {
+    const data = requestDoc.data();
+
+    return "Document: " + requestDoc.id +
+        " | mentorUid: " + (data.mentorUid || "MISSING") +
+        " | menteeUid: " + (data.menteeUid || "MISSING") +
+        " | status: " + (data.status || "MISSING");
+}).join(" || ");
+
 diagnosticMessage.textContent =
-    "Incoming requests found: " + snapshot.size +
-    ". Total requests visible: " + allRequestsSnapshot.size +
-    ". Mentor UID searched: " + mentorUid;
+    "Incoming found: " + snapshot.size +
+    " | Total visible: " + allRequestsSnapshot.size +
+    " | Searching UID: " + mentorUid +
+    " | Documents: " + requestDetails;
 console.log("REQUEST DOCUMENTS:", snapshot.docs.map(d => d.data()));
         
         mentorRequestsList.replaceChildren();
