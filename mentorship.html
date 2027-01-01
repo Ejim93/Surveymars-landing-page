@@ -1313,6 +1313,7 @@ console.log("INCOMING REQUESTS FOUND:", snapshot.size);
 
 diagnosticMessage.textContent =
     "Incoming requests found: " + snapshot.size +
+    ". Total requests visible: " + allRequestsSnapshot.size +
     ". Mentor UID searched: " + mentorUid;
 console.log("REQUEST DOCUMENTS:", snapshot.docs.map(d => d.data()));
         
