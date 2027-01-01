@@ -1316,10 +1316,10 @@ console.log("INCOMING REQUESTS FOUND:", snapshot.size);
 );
         const diagnosticMessage = document.getElementById("mentorRequestsMessage");
 
- firstStoredUid =
+const firstStoredUid =
     allRequestsSnapshot.docs[0]?.data().mentorUid || "";
 
-const exactMatconstches = allRequestsSnapshot.docs.filter(
+const exactMatches = allRequestsSnapshot.docs.filter(
     (requestDoc) =>
         requestDoc.data().mentorUid === mentorUid
 );
@@ -1329,21 +1329,11 @@ diagnosticMessage.textContent =
     " | First stored UID length: " + firstStoredUid.length +
     " | Exact matches: " + exactMatches.length +
     " | Query matches: " + snapshot.size;
-    const data = requestDoc.data();
 
-    return "Document: " + requestDoc.id +
-        " | mentorUid: " + (data.mentorUid || "MISSING") +
-        " | menteeUid: " + (data.menteeUid || "MISSING") +
-        " | status: " + (data.status || "MISSING");
-}).join(" || ");
-
-diagnosticMessage.textContent =
-    "Incoming found: " + snapshot.size +
-    " | Total visible: " + allRequestsSnapshot.size +
-    " | Searching UID: " + mentorUid +
-    " | Documents: " + requestDetails;
-console.log("REQUEST DOCUMENTS:", snapshot.docs.map(d => d.data()));
-        
+console.log(
+    "REQUEST DOCUMENTS:",
+    snapshot.docs.map(d => d.data())
+);
         mentorRequestsList.replaceChildren();
 
         if (snapshot.empty) {
