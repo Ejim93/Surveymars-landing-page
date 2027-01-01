@@ -1316,10 +1316,10 @@ console.log("INCOMING REQUESTS FOUND:", snapshot.size);
 );
         const diagnosticMessage = document.getElementById("mentorRequestsMessage");
 
-const firstStoredUid =
+ firstStoredUid =
     allRequestsSnapshot.docs[0]?.data().mentorUid || "";
 
-const exactMatches = allRequestsSnapshot.docs.filter(
+const exactMatconstches = allRequestsSnapshot.docs.filter(
     (requestDoc) =>
         requestDoc.data().mentorUid === mentorUid
 );
