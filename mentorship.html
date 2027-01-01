@@ -906,6 +906,68 @@ opacity: 0.95;
     </div>
 
 </section>
+        
+<!-- =========================================
+     MENTORSHIP MESSAGING
+========================================= -->
+
+<section id="mentorshipMessaging"
+         style="margin-top: 35px;">
+
+    <h2 class="section-title">
+        Mentorship Messages
+    </h2>
+
+    <p style="line-height: 1.6; margin-bottom: 20px;">
+        Communicate privately with mentors or mentees
+        whose mentorship requests have been accepted.
+    </p>
+
+    <div id="mentorshipConversations">
+
+        <div class="mentor-card">
+            <p>Loading your conversations...</p>
+        </div>
+
+    </div>
+
+    <div id="mentorshipChat"
+         class="mentor-card"
+         style="display: none; margin-top: 20px;">
+
+        <h3 id="chatPartnerName">Conversation</h3>
+
+        <div id="mentorshipMessageHistory"
+             style="min-height: 150px;
+                    max-height: 350px;
+                    overflow-y: auto;
+                    margin: 15px 0;
+                    padding: 12px;
+                    border: 1px solid #ddd;
+                    border-radius: 8px;">
+        </div>
+
+        <textarea id="mentorshipMessageInput"
+                  placeholder="Write your message..."
+                  maxlength="2000"
+                  style="width: 100%;
+                         min-height: 80px;
+                         padding: 10px;
+                         box-sizing: border-box;">
+        </textarea>
+
+        <button id="sendMentorshipMessage"
+                type="button"
+                style="margin-top: 10px;">
+            Send Message
+        </button>
+
+        <p id="mentorshipMessageStatus"></p>
+
+    </div>
+
+</section>
+
 
 
         <!-- BECOME A MENTOR --><section class="info-card" id="become-mentor"><h2>
