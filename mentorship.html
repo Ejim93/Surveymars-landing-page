@@ -1308,7 +1308,12 @@ console.log(
     allRequestsSnapshot.docs.map(d => d.data())
 );
         console.log("MENTOR UID BEING SEARCHED:", mentorUid);
+        console.log("SEARCHED UID LENGTH:", mentorUid.length);
 console.log("INCOMING REQUESTS FOUND:", snapshot.size);
+        console.log(
+    "STORED UID LENGTH:",
+    allRequestsSnapshot.docs[0].data().mentorUid.length
+);
         const diagnosticMessage = document.getElementById("mentorRequestsMessage");
 
 const requestDetails = allRequestsSnapshot.docs.map((requestDoc) => {
