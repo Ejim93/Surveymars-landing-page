@@ -1293,10 +1293,7 @@ async function loadIncomingMentorRequests(mentorUid) {
             where("mentorUid", "==", mentorUid)
         );
 
-        const snapshot = await getDocs(requestQuery);
-        const allRequestsSnapshot = await getDocs(
-    collection(db, "mentorRequests")
-);
+        
 
 console.log(
     "TOTAL REQUESTS VISIBLE TO ADMIN:",
@@ -1316,22 +1313,14 @@ console.log("INCOMING REQUESTS FOUND:", snapshot.size);
 );
         const diagnosticMessage = document.getElementById("mentorRequestsMessage");
 
-const firstStoredUid =
-    allRequestsSnapshot.docs[0]?.data().mentorUid || "";
-
-const exactMatches = allRequestsSnapshot.docs.filter(
-    (requestDoc) =>
-        requestDoc.data().mentorUid === mentorUid
-);
+const diagnosticMessage =
+    document.getElementById("mentorRequestsMessage");
 
 diagnosticMessage.textContent =
-    "Searching UID length: " + mentorUid.length +
-    " | First stored UID length: " + firstStoredUid.length +
-    " | Exact matches: " + exactMatches.length +
-    " | Query matches: " + snapshot.size;
+    "Incoming requests loaded: " + snapshot.size;
 
 console.log(
-    "REQUEST DOCUMENTS:",
+    "INCOMING MENTOR REQUESTS:",
     snapshot.docs.map(d => d.data())
 );
         mentorRequestsList.replaceChildren();
