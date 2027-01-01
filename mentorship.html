@@ -1316,7 +1316,19 @@ console.log("INCOMING REQUESTS FOUND:", snapshot.size);
 );
         const diagnosticMessage = document.getElementById("mentorRequestsMessage");
 
-const requestDetails = allRequestsSnapshot.docs.map((requestDoc) => {
+const firstStoredUid =
+    allRequestsSnapshot.docs[0]?.data().mentorUid || "";
+
+const exactMatches = allRequestsSnapshot.docs.filter(
+    (requestDoc) =>
+        requestDoc.data().mentorUid === mentorUid
+);
+
+diagnosticMessage.textContent =
+    "Searching UID length: " + mentorUid.length +
+    " | First stored UID length: " + firstStoredUid.length +
+    " | Exact matches: " + exactMatches.length +
+    " | Query matches: " + snapshot.size;
     const data = requestDoc.data();
 
     return "Document: " + requestDoc.id +
