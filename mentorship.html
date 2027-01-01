@@ -1462,7 +1462,7 @@ else if (request.status === "accepted") {
 
             await loadIncomingMentorRequests(mentorUid);
 
-       catch (error) {
+                         } catch (error) {
 
             console.error("START MENTORSHIP ERROR:", error);
 
@@ -1573,7 +1573,7 @@ async function loadMyMentorshipRequests(menteeUid) {
             message.textContent =
                 "You have not submitted any mentorship requests yet.";
 
- }             myMentorRequestsList.appendChild(message);
+            myMentorRequestsList.appendChild(message);
 
             return;
         }
