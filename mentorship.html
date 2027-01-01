@@ -1671,15 +1671,18 @@ async function loadMyMentorshipRequests(menteeUid) {
 
     } catch (error) {
 
-        console.error(
-            "MY MENTORSHIP REQUESTS ERROR:",
-            error
-        );
+    console.error(
+        "MY MENTORSHIP REQUESTS ERROR:",
+        error
+    );
 
-        myMentorRequestsList.textContent =
-            "We could not load your mentorship requests.";
+    myMentorRequestsList.textContent =
+        "Firebase error: " +
+        (error.code || "Unknown error") +
+        " — " +
+        error.message;
 
-    }
+}
 
 }
 
